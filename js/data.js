@@ -1,3 +1,5 @@
+window.PORTFOLIO_CV_PDF_URL = '';
+
 window.PORTFOLIO_I18N = {
     en: {
         startupPrompt: 'Power on the PC to boot Cezar-OS...',
@@ -42,6 +44,7 @@ window.PORTFOLIO_I18N = {
         viewCode: 'GitHub',
         liveDemo: 'Live Demo',
         viewProfile: 'GitHub Profile',
+        downloadCv: 'Download CV (PDF)',
         galleryRoot: 'Gallery',
         backBtn: '← Back to Folders',
         folderPhotosLabel: 'photos',
@@ -119,6 +122,7 @@ window.PORTFOLIO_I18N = {
         viewCode: 'GitHub',
         liveDemo: 'Demo Live',
         viewProfile: 'Profil GitHub',
+        downloadCv: 'Descarcă CV (PDF)',
         galleryRoot: 'Galerie',
         backBtn: '← Înapoi la Foldere',
         folderPhotosLabel: 'poze',

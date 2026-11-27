@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const bootLog = document.getElementById('bootLog');
     const bootTitle = document.getElementById('bootTitle');
     const shutdownText = document.getElementById('shutdownText');
+    const shutdownTitle = document.getElementById('shutdownTitle');
+    const downloadCvBtn = document.getElementById('downloadCvBtn');
     const desktop = document.getElementById('desktop');
     const osTaskbar = document.getElementById('osTaskbar');
     const taskbarWindows = document.getElementById('taskbarWindows');
@@ -325,10 +327,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (confirmationMessage) confirmationMessage.style.display = 'none';
 
             if (shutdownText) {
-                shutdownText.textContent = t().shutdownTitle;
-                shutdownText.setAttribute('data-text', t().shutdownTitle);
+                if (shutdownTitle) {
+                    shutdownTitle.textContent = t().shutdownTitle;
+                    shutdownTitle.classList.add('glitch');
+                }
                 shutdownText.style.display = 'block';
-                shutdownText.classList.add('glitch');
             }
 
             if (monitor && monitor.classList.contains('fullscreen')) {
@@ -342,9 +345,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             setTimeout(() => {
+                if (shutdownTitle) {
+                    shutdownTitle.classList.remove('glitch');
+                }
                 if (shutdownText) {
                     shutdownText.style.display = 'none';
-                    shutdownText.classList.remove('glitch');
                 }
                 if (!isPowerOn && startupMessage) {
                     startupMessage.classList.remove('is-hidden');
@@ -630,6 +635,83 @@ document.addEventListener('DOMContentLoaded', () => {
             playClickSound();
             if (confirmationMessage) confirmationMessage.style.display = 'none';
             if (contactForm) contactForm.reset();
+        });
+    }
+
+    // Download CV (PDF)
+    function printResumePdf() {
+        const cvMetaEl = document.querySelector('#cvWindow .cv-meta');
+        const activeBlock = document.querySelector(`#cvWindow [data-lang-block="${currentLang}"]`);
+        if (!cvMetaEl || !activeBlock) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html lang="${currentLang}">
+<head>
+<meta charset="UTF-8">
+<title>Cezar-Adrian Coman — CV</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #fff; margin: 0; font-size: 11pt; line-height: 1.45; }
+  h2 { margin: 0 0 6px; font-size: 20pt; color: #111; letter-spacing: 0.04em; }
+  .cv-meta { font-size: 9.5pt; color: #444; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #222; }
+  .cv-meta a { color: #111; text-decoration: none; }
+  .cv-section { margin-bottom: 12px; }
+  .cv-section h3 { margin: 0 0 6px; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: #222; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+  .cv-item { margin-bottom: 6px; }
+  .cv-skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .cv-skill-box { font-size: 10pt; }
+</style>
+</head>
+<body>
+  <h2>CEZAR-ADRIAN COMAN</h2>
+  <div class="cv-meta">${cvMetaEl.innerHTML}</div>
+  ${activeBlock.innerHTML}
+</body>
+</html>`);
+        doc.close();
+
+        const cleanup = () => {
+            setTimeout(() => {
+                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+            }, 500);
+        };
+
+        try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.onafterprint = cleanup;
+            iframe.contentWindow.print();
+        } catch {
+            // ignore print restrictions
+        }
+        setTimeout(cleanup, 4000);
+    }
+
+    if (downloadCvBtn) {
+        downloadCvBtn.addEventListener('click', () => {
+            playClickSound();
+            const pdfUrl = window.PORTFOLIO_CV_PDF_URL;
+            if (pdfUrl && typeof pdfUrl === 'string' && pdfUrl.trim()) {
+                const a = document.createElement('a');
+                a.href = pdfUrl.trim();
+                a.download = 'Cezar_Adrian_Coman_CV.pdf';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } else {
+                printResumePdf();
+            }
         });
     }
 

@@ -40,7 +40,9 @@
                         <div class="boot-title" id="bootTitle">Booting Cezar-OS</div><span class="dots"></span>
                     </div>
 
-                    <div class="shutdown-text" id="shutdownText" data-text="Shutting down">Shutting down<span class="dots"></span></div>
+                    <div class="shutdown-text" id="shutdownText">
+                        <span class="shutdown-title" id="shutdownTitle">Shutting down</span><span class="dots"></span>
+                    </div>
 
                     <div class="desktop" id="desktop">
                         <div class="icon-container">
@@ -136,7 +138,13 @@
                             <div class="form-content">
                                 <div class="cv-content">
                                     <div class="cv-header-card">
-                                        <h2>CEZAR-ADRIAN COMAN</h2>
+                                        <div class="cv-header-top">
+                                            <h2>CEZAR-ADRIAN COMAN</h2>
+                                            <button type="button" class="crt-btn cv-download-btn" id="downloadCvBtn">
+                                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                                <span data-i18n="downloadCv">Download CV (PDF)</span>
+                                            </button>
+                                        </div>
                                         <div class="cv-meta">
                                             <span>Bucharest, Romania</span>
                                             <span>comanczr@gmail.com</span>

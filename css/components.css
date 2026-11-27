@@ -722,8 +722,12 @@ textarea {
     padding-left: 10px;
 }
 
+.shutdown-title {
+    display: inline-block;
+}
+
 .boot-title.glitch,
-.shutdown-text.glitch {
+.shutdown-title.glitch {
     animation: glitch 0.55s infinite alternate;
 }
 

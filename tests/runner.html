@@ -195,14 +195,34 @@
                 assert(termOut.textContent.trim() === '', '7. Terminal clear empties buffer');
                 doc.querySelector('#terminalWindow .close-btn').click();
 
-                // 8. Language switcher EN <-> RO
+                // 8. Language switcher EN <-> RO & Download CV button
+                const downloadBtn = doc.getElementById('downloadCvBtn');
+                assert(!!downloadBtn, '8. Download CV button exists inside Resume/CV');
+                assert(downloadBtn.textContent.includes('Download CV (PDF)'), '8. Download CV button shows English label');
+
                 const langBtn = doc.getElementById('langBtn');
                 langBtn.click();
                 assert(langBtn.textContent === 'RO', '8. Language toggle switches button to RO');
                 assert(doc.querySelector('[data-i18n-icon="projects"]').textContent === 'Proiecte', '8. Desktop icon updates to Romanian ("Proiecte")');
+                assert(downloadBtn.textContent.includes('Descarcă CV (PDF)'), '8. Download CV button updates to Romanian');
                 langBtn.click();
                 assert(langBtn.textContent === 'EN', '8. Language toggle switches back to EN');
                 assert(doc.querySelector('[data-i18n-icon="projects"]').textContent === 'Projects', '8. Desktop icon restores to English ("Projects")');
+
+                // 9. Shutdown message centering & dots preservation
+                powerBtn.click();
+                await sleep(12);
+                const shutdownEl = doc.getElementById('shutdownText');
+                const screenEl = doc.getElementById('screencontent');
+                const sdRect = shutdownEl.getBoundingClientRect();
+                const scRect = screenEl.getBoundingClientRect();
+                const sdCenterX = sdRect.left + sdRect.width / 2;
+                const scCenterX = scRect.left + scRect.width / 2;
+                assert(shutdownEl.style.display === 'block', '9. Power OFF shows shutdown message');
+                assert(!!shutdownEl.querySelector('.dots'), '9. Shutdown message preserves animated .dots span');
+                assert(Math.abs(sdCenterX - scCenterX) <= 3, `9. Shutdown message is horizontally centered (diff=${Math.abs(sdCenterX - scCenterX).toFixed(2)}px)`);
+                await sleep(90);
+                assert(!monitor.classList.contains('on'), '9. Monitor powers OFF cleanly after shutdown');
             } catch (err) {
                 assert(false, `Unexpected test runner error: ${err.message}`);
             }

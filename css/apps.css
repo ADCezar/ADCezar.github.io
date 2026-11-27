@@ -125,10 +125,27 @@
     background: rgba(17, 205, 47, 0.05);
 }
 
+.cv-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
 .cv-header-card h2 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: 18px;
     color: #11cd2f;
+}
+
+.cv-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    flex-shrink: 0;
 }
 
 .cv-meta {
