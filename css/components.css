@@ -648,8 +648,21 @@ textarea {
     right: 16px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     font-size: 12px;
     color: #9ef7a9;
+}
+
+#lightboxCaption {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#lightboxCounter {
+    flex-shrink: 0;
 }
 
 .lightbox .close-btn {

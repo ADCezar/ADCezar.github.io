@@ -13,8 +13,8 @@ An interactive personal portfolio website styled as a phosphor-green CRT worksta
 - **Projects Explorer (`Projects`):** Filterable portfolio cards (`All`, `Full-Stack`, `AI / ML`, `Hardware / IoT`, `Coursework`) linking to published repositories and live demos.
 - **Interactive Terminal (`Terminal`):** Working command prompt with quick-run chips and history (`ArrowUp` / `ArrowDown`) supporting `help`, `whoami`, `about`, `education`, `skills`, `projects`, `contact`, `neofetch`, `minesweeper`, `cv`, `gallery`, `map`, `lang <en|ro>`, `date`, and `clear`.
 - **Playable Minesweeper (`Minesweeper.exe`):** Three difficulties (`9×9`, `12×12`, `16×12`), guaranteed-safe first click, flood-fill, chord reveal, touch-friendly Flag Mode, live timer, and `localStorage` best-time tracking.
-- **Folder-Based Photo Gallery & Lightbox:** Organized gallery folders with breadcrumb navigation and full-screen lightbox (`ArrowLeft` / `ArrowRight` / `Escape`).
-- **Bilingual Support (`EN / RO`) & Privacy-Safe Resume:** Instant English/Romanian switching across UI icons, windows, and the built-in CRT Resume/CV, plus a working `mailto:` contact composer and Bucharest OpenStreetMap embed.
+- **Folder-Based Photo Gallery & Lightbox:** Organized engineering, IoT hardware, FTC robotics, diagnostics, ML, and 3D gallery folders with breadcrumb navigation and full-screen lightbox (`ArrowLeft` / `ArrowRight` / `Escape`).
+- **Bilingual Support (`EN / RO`) & Privacy-Safe Resume:** Instant English/Romanian switching across UI icons, windows, and the built-in CRT Resume/CV (with A4 PDF export), plus a working `mailto:` contact composer and Bucharest OpenStreetMap embed.
 
 ---
 

@@ -132,10 +132,10 @@
                 // 5. Gallery folders + Lightbox + Next/Prev navigation
                 win.CezarOS.openWindow('photosWindow');
                 const folderCards = doc.querySelectorAll('.folder-card');
-                assert(folderCards.length === 2, '5. Gallery displays 2 photo folders');
-                win.CezarOS.openFolder('nature');
+                assert(folderCards.length === 5, '5. Gallery displays 5 curated photo folders');
+                win.CezarOS.openFolder('iot-embedded');
                 const photoCards = doc.querySelectorAll('.photo-icon');
-                assert(photoCards.length === 2, '5. Nature folder contains 2 photos');
+                assert(photoCards.length === 4, '5. IoT & Embedded folder contains 4 photos');
                 photoCards[0].click();
                 const lightbox = doc.getElementById('lightbox');
                 const lbImg = doc.getElementById('lightboxImage');

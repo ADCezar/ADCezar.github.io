@@ -531,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const div = document.createElement('div');
             div.className = 'photo-icon';
             div.innerHTML = `
-                <img src="${photo.src}" alt="${title}">
+                <img src="${photo.src}" alt="${title}" loading="lazy">
                 <p>${title}</p>
             `;
             div.addEventListener('click', () => {

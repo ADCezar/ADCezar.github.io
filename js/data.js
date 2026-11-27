@@ -252,31 +252,127 @@ window.PORTFOLIO_PROJECTS = [
 
 window.PORTFOLIO_GALLERY = [
     {
-        id: 'architecture',
-        nameEn: 'Architecture',
-        nameRo: 'Arhitectură',
+        id: 'iot-embedded',
+        nameEn: 'IoT & Embedded',
+        nameRo: 'IoT & Embedded',
         photos: [
             {
-                src: 'assets/photos/poza1.jpg',
-                titleEn: 'Eiffel Tower, Paris',
-                titleRo: 'Turnul Eiffel, Paris'
+                src: 'assets/photos/iot-embedded/smart-door-prototype.jpg',
+                titleEn: 'ESP32 Smart Access Control Door Prototype',
+                titleRo: 'Prototip Ușă Inteligentă pe ESP32'
+            },
+            {
+                src: 'assets/photos/iot-embedded/smart-door-wiring.jpg',
+                titleEn: 'ESP32 Smart Door Electronic Schematic',
+                titleRo: 'Schemă Electronică Ușă Inteligentă ESP32'
+            },
+            {
+                src: 'assets/photos/iot-embedded/smart-lamp-tft.jpg',
+                titleEn: 'Smart Lamp Controller with 1.8" TFT & Temperature Telemetry',
+                titleRo: 'Controller Lampă Smart cu Ecran TFT 1.8" și Temperatură'
+            },
+            {
+                src: 'assets/photos/iot-embedded/led-strip-dev.jpg',
+                titleEn: 'WS2815 LED Strip Bench Test & C++ Firmware',
+                titleRo: 'Testare Bandă LED WS2815 și Firmware C++'
             }
         ]
     },
     {
-        id: 'nature',
-        nameEn: 'Nature & Light',
-        nameRo: 'Natură & Lumină',
+        id: 'electronics-labs',
+        nameEn: 'Electronics & Soldering',
+        nameRo: 'Electronică & Lipire',
         photos: [
             {
-                src: 'assets/photos/poza2.jpg',
-                titleEn: 'Winter Stallion',
-                titleRo: 'Cal în Zăpadă'
+                src: 'assets/photos/electronics-labs/upb-oscilloscope-lab.jpg',
+                titleEn: 'UPB Analog Electronics — Rigol Oscilloscope & Op-Amp Filters',
+                titleRo: 'Electronică Analogică UPB — Osciloscop Rigol & Filtre'
             },
             {
-                src: 'assets/photos/poza3.jpg',
-                titleEn: 'Summer Light',
-                titleRo: 'Lumină de Vară'
+                src: 'assets/photos/electronics-labs/upb-arduino-lcd-lab.jpg',
+                titleEn: 'Microcontroller Breadboard & 16×2 LCD Lab Setup',
+                titleRo: 'Montaj Microcontroler pe Breadboard și Ecran LCD 16×2'
+            },
+            {
+                src: 'assets/photos/electronics-labs/esp32-c3-soldering.jpg',
+                titleEn: 'Soldering ESP32-C3 SuperMini in Helping-Hands Jig',
+                titleRo: 'Lipire ESP32-C3 SuperMini pe Stand cu Cleme'
+            },
+            {
+                src: 'assets/photos/electronics-labs/esp32-c3-finished.jpg',
+                titleEn: 'Finished Heat-Shrunk ESP32-C3 WLED Lighting Module',
+                titleRo: 'Modul Final ESP32-C3 WLED cu Tub Termocontractabil'
+            }
+        ]
+    },
+    {
+        id: 'robotics-ftc',
+        nameEn: 'Robotics (FTC)',
+        nameRo: 'Robotică (FTC)',
+        photos: [
+            {
+                src: 'assets/photos/robotics-ftc/ftc-robot-cad.jpg',
+                titleEn: 'FIRST Tech Challenge #19099 Competition Robot Render',
+                titleRo: 'Randare Robot Competiție FIRST Tech Challenge #19099'
+            },
+            {
+                src: 'assets/photos/robotics-ftc/ftc-chassis-build.jpg',
+                titleEn: 'Mecanum Drivetrain & Linear Slide Assembly',
+                titleRo: 'Asamblare Șasiu Mecanum și Glisieră Liniară'
+            },
+            {
+                src: 'assets/photos/robotics-ftc/ftc-field-tuning.jpg',
+                titleEn: 'FTC Competition Field Pit Inspection & Tuning',
+                titleRo: 'Verificare și Calibrare Robot pe Terenul FTC'
+            }
+        ]
+    },
+    {
+        id: 'hardware-diagnostics',
+        nameEn: 'Hardware & Diagnostics',
+        nameRo: 'Hardware & Diagnoză',
+        photos: [
+            {
+                src: 'assets/photos/hardware-diagnostics/smd-led-rework.jpg',
+                titleEn: 'Desk Lamp PCB SMD LED Desoldering & Rework',
+                titleRo: 'Dezlipire și Înlocuire LED-uri SMD pentru Lampă de Birou'
+            },
+            {
+                src: 'assets/photos/hardware-diagnostics/led-driver-multimeter.jpg',
+                titleEn: 'LED Driver 18.58V Output Diagnostics with Multimeter',
+                titleRo: 'Diagnoză Driver LED cu Multimetrul (18.58V)'
+            },
+            {
+                src: 'assets/photos/hardware-diagnostics/laptop-teardown.jpg',
+                titleEn: 'Laptop Full Teardown, Thermal Repaste & Fan Service',
+                titleRo: 'Dezasamblare Laptop, Curățare Ventilatoare și Pastă Termică'
+            },
+            {
+                src: 'assets/photos/hardware-diagnostics/camera-pcb-repair.jpg',
+                titleEn: 'Sony DSC-H300 Digital Camera Mainboard Teardown',
+                titleRo: 'Reparație Placă de Bază Cameră Sony DSC-H300'
+            }
+        ]
+    },
+    {
+        id: 'ml-and-3d',
+        nameEn: 'ML & 3D Graphics',
+        nameRo: 'ML & Grafică 3D',
+        photos: [
+            {
+                src: 'assets/photos/ml-and-3d/blender-donut-render.jpg',
+                titleEn: 'Blender 3D Lighting & Material Study Render',
+                titleRo: 'Randare Blender 3D — Studiu de Iluminare și Materiale'
+            },
+            {
+                src: 'assets/photos/ml-and-3d/ml-confusion-matrix.jpg',
+                titleEn: 'Smart Factory Quality Control — 96.15% OOF Confusion Matrix',
+                titleRo: 'Controlul Calității ML — Matrice de Confuzie OOF (96.15%)'
+            },
+            {
+                src: 'assets/photos/ml-and-3d/ml-nonlinear-eda.jpg',
+                titleEn: 'Industrial Sensor Nonlinear Relationships EDA Plots',
+                titleRo: 'Analiză EDA a Relațiilor Neliniare din Datele de Senzori'
             }
         ]
     }
