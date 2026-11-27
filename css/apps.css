@@ -37,19 +37,23 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .project-card-head {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 5px;
 }
 
 .project-card h3 {
     margin: 0;
     font-size: 14px;
     color: #11cd2f;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .project-badge {
@@ -59,6 +63,8 @@
     border: 1px solid rgba(17, 205, 47, 0.6);
     color: #9ef7a9;
     white-space: nowrap;
+    max-width: 100%;
+    align-self: flex-start;
 }
 
 .project-desc {

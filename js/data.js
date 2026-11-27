@@ -37,8 +37,8 @@ window.PORTFOLIO_I18N = {
             iot: 'Hardware / IoT',
             coursework: 'Coursework'
         },
-        statusLive: 'Live on GitHub',
-        statusUpcoming: 'In Portfolio Rollout',
+        statusLive: 'Live',
+        statusUpcoming: 'Coming Soon',
         viewCode: 'GitHub',
         liveDemo: 'Live Demo',
         viewProfile: 'GitHub Profile',
@@ -114,8 +114,8 @@ window.PORTFOLIO_I18N = {
             iot: 'Hardware / IoT',
             coursework: 'Facultate'
         },
-        statusLive: 'Public pe GitHub',
-        statusUpcoming: 'În curs de publicare',
+        statusLive: 'Public',
+        statusUpcoming: 'În curând',
         viewCode: 'GitHub',
         liveDemo: 'Demo Live',
         viewProfile: 'Profil GitHub',

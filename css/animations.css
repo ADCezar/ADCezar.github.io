@@ -85,3 +85,15 @@
         box-shadow: 0 0 0 0 rgba(17, 205, 47, 0);
     }
 }
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 10px rgba(17, 205, 47, 0.75), 0 0 0 0 rgba(17, 205, 47, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 18px #11cd2f, 0 0 0 10px rgba(17, 205, 47, 0);
+    }
+    100% {
+        box-shadow: 0 0 10px rgba(17, 205, 47, 0.75), 0 0 0 0 rgba(17, 205, 47, 0);
+    }
+}

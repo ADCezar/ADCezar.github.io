@@ -379,7 +379,9 @@
                             <button type="button" class="tray-btn active" id="crtBtn" title="Toggle CRT Scanlines">CRT</button>
                             <button type="button" class="tray-btn" id="langBtn" title="Switch Language EN/RO">EN</button>
                             <div class="volume-control" id="volumeControl">
-                                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.2" aria-label="Volume Slider">
+                                <div class="volume-popover">
+                                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.2" aria-label="Volume Slider">
+                                </div>
                                 <div class="sound" id="volumeBtn" role="button" tabindex="0" aria-label="Mute/Unmute">
                                     <div class="sound-icon"></div>
                                     <div class="sound-wave sound-wave_one"></div>
