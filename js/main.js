@@ -1,0 +1,765 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const powerButtons = document.querySelectorAll('.power-button');
+    const powerLed = document.getElementById('powerLed');
+    const monitor = document.querySelector('.monitor');
+    const unitate = document.querySelector('.unitate');
+    const bootText = document.getElementById('bootText');
+    const bootLog = document.getElementById('bootLog');
+    const bootTitle = document.getElementById('bootTitle');
+    const shutdownText = document.getElementById('shutdownText');
+    const desktop = document.getElementById('desktop');
+    const osTaskbar = document.getElementById('osTaskbar');
+    const taskbarWindows = document.getElementById('taskbarWindows');
+    const osClock = document.getElementById('osClock');
+    const startupMessage = document.getElementById('startupMessage');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const crtBtn = document.getElementById('crtBtn');
+    const crtScanlines = document.getElementById('crtScanlines');
+    const langBtn = document.getElementById('langBtn');
+    const volumeBtn = document.getElementById('volumeBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    const fanSound = document.getElementById('fanSound');
+    const clickSound = document.getElementById('clickSound');
+
+    const projectsGrid = document.getElementById('projectsGrid');
+    const projectFilters = document.getElementById('projectFilters');
+
+    const photoGrid = document.getElementById('photoGrid');
+    const galleryBreadcrumb = document.getElementById('galleryBreadcrumb');
+    const galleryBackBtn = document.getElementById('galleryBackBtn');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const closeLightboxBtn = document.querySelector('#lightbox .close-btn');
+    const prevPhotoBtn = document.querySelector('.prev-btn');
+    const nextPhotoBtn = document.querySelector('.next-btn');
+
+    const contactForm = document.getElementById('contactForm');
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const confirmationMessage = document.getElementById('confirmationMessage');
+    const confirmOpenMail = document.getElementById('confirmOpenMail');
+    const closeConfirmationBtn = document.getElementById('confirmOkBtn');
+
+    const fastBoot = window.__CEZAR_OS_FASTBOOT === true || new URLSearchParams(window.location.search).get('fastboot') === '1';
+    const BOOT_MS = fastBoot ? 40 : 1550;
+    const SHUTDOWN_MS = fastBoot ? 40 : 1100;
+    const AUDIO_FADE_MS = fastBoot ? 40 : 1800;
+
+    let currentLang = 'en';
+    let globalVolume = 0.2;
+    let isPowerOn = false;
+    let isTransitioning = false;
+    let fadeInterval = null;
+    let topZ = 510;
+
+    let currentCategory = 'all';
+    let currentFolderId = null;
+    let currentPhotoList = [];
+    let currentPhotoIndex = 0;
+
+    let typingTimer = null;
+
+    function t() {
+        return window.PORTFOLIO_I18N[currentLang] || window.PORTFOLIO_I18N.en;
+    }
+
+    // Audio helpers
+    if (fanSound) fanSound.volume = globalVolume;
+    if (clickSound) clickSound.volume = globalVolume;
+
+    function safePlay(audio) {
+        if (!audio || typeof audio.play !== 'function') return;
+        try {
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {
+            // ignore autoplay blocks
+        }
+    }
+
+    function playClickSound() {
+        if (!clickSound) return;
+        try {
+            const clone = clickSound.cloneNode();
+            clone.volume = globalVolume;
+            safePlay(clone);
+        } catch {
+            // ignore
+        }
+    }
+
+    function fadeInSound(audio, duration) {
+        if (!audio) return;
+        if (fadeInterval) clearInterval(fadeInterval);
+        audio.volume = 0;
+        safePlay(audio);
+        const steps = Math.max(1, Math.floor(duration / 50));
+        const inc = globalVolume / steps;
+        let vol = 0;
+        fadeInterval = setInterval(() => {
+            vol += inc;
+            audio.volume = Math.min(globalVolume, vol);
+            if (audio.volume >= globalVolume) {
+                clearInterval(fadeInterval);
+                fadeInterval = null;
+            }
+        }, 50);
+    }
+
+    function fadeOutSound(audio, duration) {
+        if (!audio) return;
+        if (fadeInterval) clearInterval(fadeInterval);
+        const startVol = audio.volume;
+        const steps = Math.max(1, Math.floor(duration / 50));
+        const dec = startVol / steps;
+        let vol = startVol;
+        fadeInterval = setInterval(() => {
+            vol -= dec;
+            audio.volume = Math.max(0, vol);
+            if (audio.volume <= 0) {
+                clearInterval(fadeInterval);
+                fadeInterval = null;
+                audio.pause();
+                audio.currentTime = 0;
+            }
+        }, 50);
+    }
+
+    // Startup prompt typing effect
+    function startPromptTyping() {
+        if (!startupMessage) return;
+        if (typingTimer) clearTimeout(typingTimer);
+        const msg = t().startupPrompt;
+        startupMessage.innerHTML = '';
+        const textNode = document.createTextNode('');
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        startupMessage.appendChild(textNode);
+        startupMessage.appendChild(cursor);
+
+        let idx = 0;
+        const speed = fastBoot ? 1 : 45;
+        function tick() {
+            if (idx < msg.length) {
+                textNode.textContent += msg.charAt(idx);
+                idx += 1;
+                typingTimer = setTimeout(tick, speed);
+            }
+        }
+        tick();
+    }
+
+    // Clock
+    function updateClock() {
+        if (!osClock) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        osClock.textContent = `${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // Window Management
+    function getAllWindows() {
+        return Array.from(document.querySelectorAll('.form-window'));
+    }
+
+    function getOpenWindows() {
+        return getAllWindows().filter(w => w.style.display !== 'none' && w.style.display !== '');
+    }
+
+    function refreshTaskbar() {
+        if (!taskbarWindows) return;
+        taskbarWindows.innerHTML = '';
+        const openWins = getOpenWindows();
+        const highestZ = openWins.reduce((mx, w) => Math.max(mx, Number(w.style.zIndex || 500)), 0);
+
+        openWins.forEach(win => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'taskbar-win-btn';
+            if (Number(win.style.zIndex || 500) === highestZ) {
+                btn.classList.add('active');
+            }
+            const titleKey = win.id;
+            btn.textContent = t().windows[titleKey] || win.id;
+            btn.addEventListener('click', () => {
+                playClickSound();
+                bringToFront(win);
+            });
+            taskbarWindows.appendChild(btn);
+        });
+    }
+
+    function bringToFront(win) {
+        topZ += 1;
+        win.style.zIndex = String(topZ);
+        refreshTaskbar();
+    }
+
+    function openWindowById(winId) {
+        const win = document.getElementById(winId);
+        if (!win) return;
+        win.style.display = 'flex';
+        bringToFront(win);
+        if (winId === 'photosWindow') {
+            renderGallery();
+        }
+        if (winId === 'terminalWindow') {
+            const termInput = document.getElementById('terminalInput');
+            if (termInput) setTimeout(() => termInput.focus(), 50);
+        }
+    }
+
+    function closeWindowEl(win) {
+        if (!win) return;
+        win.style.display = 'none';
+        if (win.id === 'photosWindow') closeLightbox();
+        refreshTaskbar();
+    }
+
+    function closeAllWindows() {
+        getAllWindows().forEach(w => {
+            w.style.display = 'none';
+        });
+        closeLightbox();
+        refreshTaskbar();
+    }
+
+    // Draggable windows via .form-header
+    function setupWindowDragging() {
+        getAllWindows().forEach(win => {
+            win.addEventListener('mousedown', () => bringToFront(win));
+            const header = win.querySelector('.form-header');
+            if (!header) return;
+
+            let dragging = false;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+
+            header.addEventListener('mousedown', (ev) => {
+                if (ev.target.closest('.close-btn')) return;
+                if (!desktop || window.innerWidth <= 820) return;
+                dragging = true;
+                bringToFront(win);
+                const rect = win.getBoundingClientRect();
+                const parentRect = desktop.getBoundingClientRect();
+                origLeft = rect.left - parentRect.left + rect.width / 2;
+                origTop = rect.top - parentRect.top + rect.height / 2;
+                startX = ev.clientX;
+                startY = ev.clientY;
+                ev.preventDefault();
+            });
+
+            window.addEventListener('mousemove', (ev) => {
+                if (!dragging || !desktop) return;
+                const dx = ev.clientX - startX;
+                const dy = ev.clientY - startY;
+                const pw = desktop.clientWidth;
+                const ph = desktop.clientHeight;
+                const nx = Math.max(80, Math.min(pw - 80, origLeft + dx));
+                const ny = Math.max(60, Math.min(ph - 60, origTop + dy));
+                win.style.left = `${nx}px`;
+                win.style.top = `${ny}px`;
+            });
+
+            window.addEventListener('mouseup', () => {
+                dragging = false;
+            });
+        });
+    }
+
+    // Power Button Logic
+    function renderBootLines() {
+        if (!bootLog || !bootTitle) return;
+        bootTitle.textContent = t().bootTitle;
+        bootLog.innerHTML = t().bootLines.map(line => `<div>&gt; ${line}</div>`).join('');
+    }
+
+    function handlePowerButtonClick() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        playClickSound();
+        isPowerOn = !isPowerOn;
+
+        powerButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.classList.toggle('pressed', isPowerOn);
+            btn.setAttribute('aria-pressed', String(isPowerOn));
+        });
+        if (powerLed) powerLed.classList.toggle('active', isPowerOn);
+        if (monitor) monitor.classList.toggle('on', isPowerOn);
+
+        if (isPowerOn) {
+            if (startupMessage) startupMessage.classList.add('is-hidden');
+            if (shutdownText) shutdownText.style.display = 'none';
+            renderBootLines();
+            if (bootText) bootText.style.display = 'block';
+            if (bootTitle) bootTitle.classList.add('glitch');
+            if (desktop) desktop.classList.remove('shown');
+            if (osTaskbar) osTaskbar.classList.remove('shown');
+
+            if (fanSound && fanSound.paused) {
+                fadeInSound(fanSound, AUDIO_FADE_MS);
+            }
+
+            setTimeout(() => {
+                if (bootText) bootText.style.display = 'none';
+                if (bootTitle) bootTitle.classList.remove('glitch');
+                if (desktop) desktop.classList.add('shown');
+                if (osTaskbar) osTaskbar.classList.add('shown');
+                powerButtons.forEach(btn => { btn.disabled = false; });
+                isTransitioning = false;
+            }, BOOT_MS);
+        } else {
+            if (bootText) bootText.style.display = 'none';
+            if (bootTitle) bootTitle.classList.remove('glitch');
+            if (desktop) desktop.classList.remove('shown');
+            if (osTaskbar) osTaskbar.classList.remove('shown');
+            closeAllWindows();
+            if (confirmationMessage) confirmationMessage.style.display = 'none';
+
+            if (shutdownText) {
+                shutdownText.textContent = t().shutdownTitle;
+                shutdownText.setAttribute('data-text', t().shutdownTitle);
+                shutdownText.style.display = 'block';
+                shutdownText.classList.add('glitch');
+            }
+
+            if (monitor && monitor.classList.contains('fullscreen')) {
+                monitor.classList.remove('fullscreen');
+                if (unitate) unitate.classList.remove('hidden');
+                if (fullscreenBtn) fullscreenBtn.textContent = '⛶';
+            }
+
+            if (fanSound && !fanSound.paused) {
+                fadeOutSound(fanSound, AUDIO_FADE_MS);
+            }
+
+            setTimeout(() => {
+                if (shutdownText) {
+                    shutdownText.style.display = 'none';
+                    shutdownText.classList.remove('glitch');
+                }
+                if (!isPowerOn && startupMessage) {
+                    startupMessage.classList.remove('is-hidden');
+                }
+                powerButtons.forEach(btn => { btn.disabled = false; });
+                isTransitioning = false;
+            }, SHUTDOWN_MS);
+        }
+    }
+
+    powerButtons.forEach(btn => btn.addEventListener('click', handlePowerButtonClick));
+
+    // Fullscreen
+    if (fullscreenBtn && monitor) {
+        fullscreenBtn.addEventListener('click', () => {
+            playClickSound();
+            const isFs = monitor.classList.toggle('fullscreen');
+            if (unitate) unitate.classList.toggle('hidden', isFs);
+            fullscreenBtn.textContent = isFs ? '🗗' : '⛶';
+            fullscreenBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Enter Fullscreen');
+        });
+    }
+
+    // CRT Scanlines toggle
+    if (crtBtn && crtScanlines) {
+        crtBtn.addEventListener('click', () => {
+            playClickSound();
+            const off = crtScanlines.classList.toggle('off');
+            crtBtn.classList.toggle('active', !off);
+        });
+    }
+
+    // Volume
+    if (volumeBtn && fanSound) {
+        volumeBtn.addEventListener('click', () => {
+            playClickSound();
+            volumeBtn.classList.toggle('sound-mute');
+            fanSound.muted = !fanSound.muted;
+        });
+    }
+
+    if (volumeSlider && fanSound && clickSound) {
+        volumeSlider.addEventListener('input', () => {
+            globalVolume = parseFloat(volumeSlider.value);
+            fanSound.volume = globalVolume;
+            clickSound.volume = globalVolume;
+            if (fanSound.muted) {
+                fanSound.muted = false;
+                if (volumeBtn) volumeBtn.classList.remove('sound-mute');
+            }
+        });
+    }
+
+    // Desktop Icons via semantic data-window attribute
+    document.querySelectorAll('.icon[data-window]').forEach(icon => {
+        const winId = icon.dataset.window;
+        icon.addEventListener('click', () => {
+            playClickSound();
+            openWindowById(winId);
+        });
+        icon.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                playClickSound();
+                openWindowById(winId);
+            }
+        });
+    });
+
+    document.querySelectorAll('.icon-link').forEach(link => {
+        link.addEventListener('click', playClickSound);
+    });
+
+    // Window Close buttons
+    document.querySelectorAll('.form-window > .form-header .close-btn').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            playClickSound();
+            closeWindowEl(btn.closest('.form-window'));
+        });
+    });
+
+    // Projects rendering & filters
+    function renderProjectFilters() {
+        if (!projectFilters) return;
+        const labels = t().filters;
+        projectFilters.innerHTML = '';
+        Object.keys(labels).forEach(cat => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'filter-pill' + (currentCategory === cat ? ' active' : '');
+            btn.dataset.category = cat;
+            btn.textContent = labels[cat];
+            btn.addEventListener('click', () => {
+                playClickSound();
+                currentCategory = cat;
+                renderProjectFilters();
+                renderProjects();
+            });
+            projectFilters.appendChild(btn);
+        });
+    }
+
+    function renderProjects() {
+        if (!projectsGrid) return;
+        const dict = t();
+        const items = (window.PORTFOLIO_PROJECTS || []).filter(p => currentCategory === 'all' || p.category === currentCategory);
+        projectsGrid.innerHTML = '';
+
+        items.forEach(proj => {
+            const card = document.createElement('article');
+            card.className = 'project-card';
+
+            const badgeText = proj.published ? dict.statusLive : dict.statusUpcoming;
+            const desc = currentLang === 'ro' ? proj.descRo : proj.descEn;
+            const repoLabel = proj.published ? dict.viewCode : dict.viewProfile;
+
+            let linksHtml = `<a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${repoLabel} ↗</a>`;
+            if (proj.demoUrl) {
+                linksHtml += `<a class="project-link" href="${proj.demoUrl}" target="_blank" rel="noopener noreferrer">${dict.liveDemo} ↗</a>`;
+            }
+
+            card.innerHTML = `
+                <div class="project-card-head">
+                    <h3>${proj.title}</h3>
+                    <span class="project-badge">${badgeText}</span>
+                </div>
+                <p class="project-desc">${desc}</p>
+                <div class="project-tags">${proj.tags.map(tag => `<span class="project-tag">${tag}</span>`).join('')}</div>
+                <div class="project-links">${linksHtml}</div>
+            `;
+            projectsGrid.appendChild(card);
+        });
+    }
+
+    // Folder Gallery & Lightbox
+    function renderGallery() {
+        if (!photoGrid) return;
+        const dict = t();
+        const folders = window.PORTFOLIO_GALLERY || [];
+        photoGrid.innerHTML = '';
+
+        if (!currentFolderId) {
+            if (galleryBreadcrumb) galleryBreadcrumb.textContent = `/${dict.galleryRoot}`;
+            if (galleryBackBtn) galleryBackBtn.style.display = 'none';
+
+            folders.forEach(folder => {
+                const div = document.createElement('div');
+                div.className = 'folder-card';
+                div.setAttribute('role', 'button');
+                div.setAttribute('tabindex', '0');
+                const fname = currentLang === 'ro' ? folder.nameRo : folder.nameEn;
+                div.innerHTML = `
+                    <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>
+                    <p>${fname}</p>
+                    <div class="folder-count">${folder.photos.length} ${dict.folderPhotosLabel}</div>
+                `;
+                div.addEventListener('click', () => {
+                    playClickSound();
+                    openFolder(folder.id);
+                });
+                photoGrid.appendChild(div);
+            });
+            return;
+        }
+
+        const folder = folders.find(f => f.id === currentFolderId) || folders[0];
+        if (!folder) return;
+        currentPhotoList = folder.photos;
+        const fname = currentLang === 'ro' ? folder.nameRo : folder.nameEn;
+        if (galleryBreadcrumb) galleryBreadcrumb.textContent = `/${dict.galleryRoot}/${fname}`;
+        if (galleryBackBtn) {
+            galleryBackBtn.style.display = 'inline-block';
+            galleryBackBtn.textContent = dict.backBtn;
+        }
+
+        folder.photos.forEach((photo, idx) => {
+            const title = currentLang === 'ro' ? photo.titleRo : photo.titleEn;
+            const div = document.createElement('div');
+            div.className = 'photo-icon';
+            div.innerHTML = `
+                <img src="${photo.src}" alt="${title}">
+                <p>${title}</p>
+            `;
+            div.addEventListener('click', () => {
+                playClickSound();
+                openLightbox(idx);
+            });
+            photoGrid.appendChild(div);
+        });
+    }
+
+    function openFolder(folderId) {
+        currentFolderId = folderId;
+        renderGallery();
+    }
+
+    if (galleryBackBtn) {
+        galleryBackBtn.addEventListener('click', () => {
+            playClickSound();
+            currentFolderId = null;
+            renderGallery();
+        });
+    }
+
+    function updateLightboxView() {
+        if (!currentPhotoList.length || !lightboxImage) return;
+        const item = currentPhotoList[currentPhotoIndex];
+        const title = currentLang === 'ro' ? item.titleRo : item.titleEn;
+        lightboxImage.src = item.src;
+        lightboxImage.alt = title;
+        if (lightboxCaption) lightboxCaption.textContent = title;
+        if (lightboxCounter) lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${currentPhotoList.length}`;
+    }
+
+    function openLightbox(index) {
+        if (!lightbox || !currentPhotoList.length) return;
+        currentPhotoIndex = Math.max(0, Math.min(currentPhotoList.length - 1, index));
+        updateLightboxView();
+        lightbox.style.display = 'flex';
+    }
+
+    function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.style.display = 'none';
+        if (lightboxImage) lightboxImage.src = '';
+    }
+
+    function showPrevPhoto() {
+        if (!currentPhotoList.length) return;
+        currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotoList.length) % currentPhotoList.length;
+        updateLightboxView();
+        playClickSound();
+    }
+
+    function showNextPhoto() {
+        if (!currentPhotoList.length) return;
+        currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotoList.length;
+        updateLightboxView();
+        playClickSound();
+    }
+
+    if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', () => { playClickSound(); closeLightbox(); });
+    if (prevPhotoBtn) prevPhotoBtn.addEventListener('click', showPrevPhoto);
+    if (nextPhotoBtn) nextPhotoBtn.addEventListener('click', showNextPhoto);
+
+    // Contact Form & Copy Email
+    if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', () => {
+            playClickSound();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText('comanczr@gmail.com').catch(() => {});
+            }
+            copyEmailBtn.textContent = t().emailCopied;
+            setTimeout(() => { copyEmailBtn.textContent = t().copyEmail; }, 1600);
+        });
+    }
+
+    if (contactForm) {
+        contactForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            playClickSound();
+            const nameVal = document.getElementById('nume')?.value.trim() || '';
+            const emailVal = document.getElementById('email')?.value.trim() || '';
+            const companyVal = document.getElementById('companie')?.value.trim() || '-';
+            const msgVal = document.getElementById('mesaj')?.value.trim() || '';
+
+            const subject = encodeURIComponent(`[Portfolio] Message from ${nameVal}`);
+            const body = encodeURIComponent(`Name: ${nameVal}\nEmail: ${emailVal}\nCompany: ${companyVal}\n\n${msgVal}`);
+            if (confirmOpenMail) {
+                confirmOpenMail.href = `mailto:comanczr@gmail.com?subject=${subject}&body=${body}`;
+            }
+
+            closeWindowEl(document.getElementById('formWindow'));
+            if (confirmationMessage) confirmationMessage.style.display = 'flex';
+        });
+
+        contactForm.addEventListener('reset', playClickSound);
+    }
+
+    if (closeConfirmationBtn) {
+        closeConfirmationBtn.addEventListener('click', () => {
+            playClickSound();
+            if (confirmationMessage) confirmationMessage.style.display = 'none';
+            if (contactForm) contactForm.reset();
+        });
+    }
+
+    // Language Switcher
+    function applyLanguage(lang) {
+        currentLang = lang === 'ro' ? 'ro' : 'en';
+        const dict = t();
+        document.documentElement.lang = currentLang;
+
+        if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+
+        // Icons
+        document.querySelectorAll('[data-i18n-icon]').forEach(el => {
+            const k = el.dataset.i18nIcon;
+            if (dict.icons[k]) el.textContent = dict.icons[k];
+        });
+
+        // Window titles
+        document.querySelectorAll('[data-i18n-win]').forEach(el => {
+            const k = el.dataset.i18nWin;
+            if (dict.windows[k]) el.textContent = dict.windows[k];
+        });
+
+        // Generic data-i18n
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const k = el.dataset.i18n;
+            if (dict[k]) el.textContent = dict[k];
+        });
+
+        // Placeholders
+        const phMap = {
+            nume: 'formNamePh',
+            email: 'formEmailPh',
+            companie: 'formCompanyPh',
+            mesaj: 'formMessagePh',
+            terminalInput: 'termPlaceholder'
+        };
+        Object.entries(phMap).forEach(([id, key]) => {
+            const el = document.getElementById(id);
+            if (el && dict[key]) el.placeholder = dict[key];
+        });
+
+        // CV bilingual toggle
+        document.querySelectorAll('[data-lang-block]').forEach(el => {
+            el.style.display = el.dataset.langBlock === currentLang ? '' : 'none';
+        });
+
+        renderProjectFilters();
+        renderProjects();
+        renderGallery();
+        refreshTaskbar();
+        if (window.MinesweeperApp) window.MinesweeperApp.updateLanguage();
+        if (!isPowerOn) startPromptTyping();
+    }
+
+    if (langBtn) {
+        langBtn.addEventListener('click', () => {
+            playClickSound();
+            applyLanguage(currentLang === 'en' ? 'ro' : 'en');
+        });
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (ev) => {
+        if (lightbox && lightbox.style.display !== 'none' && lightbox.style.display !== '') {
+            if (ev.key === 'ArrowLeft') showPrevPhoto();
+            else if (ev.key === 'ArrowRight') showNextPhoto();
+            else if (ev.key === 'Escape') {
+                closeLightbox();
+                playClickSound();
+            }
+            return;
+        }
+        if (ev.key === 'Escape') {
+            const openWins = getOpenWindows();
+            if (openWins.length > 0) {
+                openWins.sort((a, b) => Number(b.style.zIndex || 500) - Number(a.style.zIndex || 500));
+                closeWindowEl(openWins[0]);
+                playClickSound();
+            }
+        }
+    });
+
+    // Initialize Apps
+    setupWindowDragging();
+
+    if (window.MinesweeperApp) {
+        window.MinesweeperApp.init({
+            board: document.getElementById('minesweeperBoard'),
+            minesLeft: document.getElementById('msMinesLeft'),
+            timer: document.getElementById('msTimer'),
+            bestTime: document.getElementById('msBestTime'),
+            status: document.getElementById('msStatus'),
+            resetBtn: document.getElementById('msResetBtn'),
+            flagModeBtn: document.getElementById('msFlagModeBtn'),
+            diffBtns: document.querySelectorAll('.ms-diff-btn')
+        }, {
+            getLang: () => currentLang,
+            onSound: playClickSound
+        });
+    }
+
+    if (window.TerminalApp) {
+        window.TerminalApp.init({
+            output: document.getElementById('terminalOutput'),
+            form: document.getElementById('terminalForm'),
+            input: document.getElementById('terminalInput'),
+            chips: document.querySelectorAll('.term-chip')
+        }, {
+            openWindow: openWindowById,
+            setLanguage: applyLanguage
+        });
+    }
+
+    applyLanguage('en');
+
+    window.CezarOS = {
+        openWindow: openWindowById,
+        closeWindow: (id) => closeWindowEl(document.getElementById(id)),
+        setLanguage: applyLanguage,
+        openFolder,
+        openLightbox,
+        closeLightbox,
+        showPrevPhoto,
+        showNextPhoto,
+        getState: () => ({
+            isPowerOn,
+            currentLang,
+            currentFolderId,
+            openWindows: getOpenWindows().map(w => w.id)
+        })
+    };
+});

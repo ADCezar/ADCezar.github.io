@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cezar-OS Portfolio — Automated Test Runner</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #060b06;
+            color: #d6ffd9;
+            margin: 20px;
+        }
+        h1 {
+            color: #11cd2f;
+            font-size: 20px;
+        }
+        .pass {
+            color: #11cd2f;
+            margin: 3px 0;
+        }
+        .fail {
+            color: #ff5555;
+            font-weight: bold;
+            margin: 3px 0;
+        }
+        #summary {
+            margin: 14px 0;
+            padding: 10px 14px;
+            border: 1px solid #11cd2f;
+            border-radius: 6px;
+            background: #0b140b;
+            font-weight: bold;
+        }
+        #test-results {
+            padding: 12px;
+            border: 1px solid rgba(17, 205, 47, 0.45);
+            border-radius: 6px;
+            background: #040804;
+        }
+        iframe {
+            width: 1024px;
+            height: 620px;
+            border: 1px solid #11cd2f;
+            margin-top: 16px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Cezar-OS Automated Test Suite</h1>
+    <div id="summary">Running tests...</div>
+    <div id="test-results"></div>
+    <iframe id="appFrame" src="../index.html?fastboot=1" title="App Under Test"></iframe>
+
+    <script>
+        const resultsDiv = document.getElementById('test-results');
+        const summaryDiv = document.getElementById('summary');
+        const frame = document.getElementById('appFrame');
+        let passed = 0;
+        let failed = 0;
+
+        function assert(condition, message) {
+            const div = document.createElement('div');
+            if (condition) {
+                div.className = 'pass';
+                div.textContent = `✓ ${message}`;
+                passed += 1;
+            } else {
+                div.className = 'fail';
+                div.textContent = `✗ ${message}`;
+                failed += 1;
+            }
+            resultsDiv.appendChild(div);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        frame.addEventListener('load', async () => {
+            await sleep(150);
+            const win = frame.contentWindow;
+            const doc = frame.contentDocument;
+
+            try {
+                // 1. Initial state
+                const monitor = doc.querySelector('.monitor');
+                const startupMsg = doc.getElementById('startupMessage');
+                assert(!monitor.classList.contains('on'), '1. Initial state: monitor is OFF');
+                assert(!startupMsg.classList.contains('is-hidden'), '1. Initial state: startup prompt is visible');
+
+                // 2. Power button turns monitor on and shows desktop
+                const powerBtn = doc.querySelector('.unitate .power-button');
+                powerBtn.click();
+                await sleep(140);
+                const desktop = doc.getElementById('desktop');
+                assert(monitor.classList.contains('on'), '2. Power ON: monitor turns ON');
+                assert(desktop.classList.contains('shown'), '2. Power ON: desktop is shown after boot');
+                assert(startupMsg.classList.contains('is-hidden'), '2. Power ON: startup prompt hides');
+
+                // 3. Opening, closing & z-index stacking
+                win.CezarOS.openWindow('projectsWindow');
+                win.CezarOS.openWindow('cvWindow');
+                const projWin = doc.getElementById('projectsWindow');
+                const cvWin = doc.getElementById('cvWindow');
+                assert(projWin.style.display === 'flex', '3. Projects window opens');
+                assert(cvWin.style.display === 'flex', '3. Resume/CV window opens');
+                assert(Number(cvWin.style.zIndex) > Number(projWin.style.zIndex), '3. Newly opened CV window stacks above Projects window');
+
+                win.CezarOS.openWindow('projectsWindow');
+                assert(Number(projWin.style.zIndex) > Number(cvWin.style.zIndex), '3. Focusing Projects brings it to front');
+
+                projWin.querySelector('.close-btn').click();
+                cvWin.querySelector('.close-btn').click();
+                assert(projWin.style.display === 'none' && cvWin.style.display === 'none', '3. Windows close cleanly via close button');
+
+                // 4. Fullscreen toggle & volume slider
+                const fsBtn = doc.getElementById('fullscreenBtn');
+                fsBtn.click();
+                assert(monitor.classList.contains('fullscreen'), '4. Fullscreen toggle ON works');
+                fsBtn.click();
+                assert(!monitor.classList.contains('fullscreen'), '4. Fullscreen toggle OFF works');
+
+                const volSlider = doc.getElementById('volumeSlider');
+                const fanSound = doc.getElementById('fanSound');
+                volSlider.value = '0.5';
+                volSlider.dispatchEvent(new win.Event('input'));
+                assert(Math.abs(fanSound.volume - 0.5) < 0.01, '4. Volume slider updates fanSound volume to 0.5');
+
+                // 5. Gallery folders + Lightbox + Next/Prev navigation
+                win.CezarOS.openWindow('photosWindow');
+                const folderCards = doc.querySelectorAll('.folder-card');
+                assert(folderCards.length === 2, '5. Gallery displays 2 photo folders');
+                win.CezarOS.openFolder('nature');
+                const photoCards = doc.querySelectorAll('.photo-icon');
+                assert(photoCards.length === 2, '5. Nature folder contains 2 photos');
+                photoCards[0].click();
+                const lightbox = doc.getElementById('lightbox');
+                const lbImg = doc.getElementById('lightboxImage');
+                const firstSrc = lbImg.getAttribute('src');
+                assert(lightbox.style.display === 'flex', '5. Lightbox opens on photo click');
+                doc.querySelector('.next-btn').click();
+                assert(lbImg.getAttribute('src') !== firstSrc, '5. Lightbox Next changes displayed photo');
+                doc.querySelector('.prev-btn').click();
+                assert(lbImg.getAttribute('src') === firstSrc, '5. Lightbox Prev returns to first photo');
+                doc.querySelector('#photosWindow > .form-header .close-btn').click();
+
+                // 6. Minesweeper
+                win.CezarOS.openWindow('minesweeperWindow');
+                const ms = win.MinesweeperApp;
+                ms.newGame('medium');
+                assert(doc.querySelectorAll('.ms-cell').length === 144, '6. Minesweeper medium board has 12x12=144 tiles');
+                ms.newGame('easy');
+                assert(doc.querySelectorAll('.ms-cell').length === 81, '6. Minesweeper easy board has 9x9=81 tiles');
+
+                ms.revealCell(4, 4);
+                let st = ms.getState();
+                let mineCount = 0;
+                for (let r = 0; r < st.rows; r++) {
+                    for (let c = 0; c < st.cols; c++) {
+                        if (st.board[r][c].mine) mineCount += 1;
+                    }
+                }
+                assert(st.started && !st.gameOver && !st.board[4][4].mine, '6. Minesweeper first click at (4,4) is guaranteed safe');
+                assert(mineCount === 10, '6. Minesweeper easy board places exact 10 mines');
+                assert(st.revealedCount >= 1, '6. Minesweeper reveal/flood-fill reveals safe cells');
+
+                // Find an unrevealed cell to test flag toggling
+                let flagR = -1, flagC = -1;
+                for (let r = 0; r < st.rows && flagR === -1; r++) {
+                    for (let c = 0; c < st.cols; c++) {
+                        if (!st.board[r][c].revealed) { flagR = r; flagC = c; break; }
+                    }
+                }
+                ms.toggleFlag(flagR, flagC);
+                assert(doc.getElementById('msMinesLeft').textContent === '9', '6. Minesweeper flag decrements Mines counter from 10 to 9');
+                ms.toggleFlag(flagR, flagC);
+                assert(doc.getElementById('msMinesLeft').textContent === '10', '6. Minesweeper unflag restores Mines counter to 10');
+                doc.querySelector('#minesweeperWindow .close-btn').click();
+
+                // 7. Terminal commands
+                win.CezarOS.openWindow('terminalWindow');
+                const termOut = doc.getElementById('terminalOutput');
+                win.TerminalApp.execute('whoami');
+                assert(termOut.textContent.includes('Cezar-Adrian Coman'), '7. Terminal whoami prints author info');
+                win.TerminalApp.execute('skills');
+                assert(termOut.textContent.includes('Embedded C/C++'), '7. Terminal skills lists technical stack');
+                win.TerminalApp.execute('help');
+                assert(termOut.textContent.includes('neofetch'), '7. Terminal help lists commands');
+                win.TerminalApp.execute('unknowncmd123');
+                assert(termOut.textContent.includes('Command not found'), '7. Terminal handles unknown command cleanly');
+                win.TerminalApp.execute('clear');
+                assert(termOut.textContent.trim() === '', '7. Terminal clear empties buffer');
+                doc.querySelector('#terminalWindow .close-btn').click();
+
+                // 8. Language switcher EN <-> RO
+                const langBtn = doc.getElementById('langBtn');
+                langBtn.click();
+                assert(langBtn.textContent === 'RO', '8. Language toggle switches button to RO');
+                assert(doc.querySelector('[data-i18n-icon="projects"]').textContent === 'Proiecte', '8. Desktop icon updates to Romanian ("Proiecte")');
+                langBtn.click();
+                assert(langBtn.textContent === 'EN', '8. Language toggle switches back to EN');
+                assert(doc.querySelector('[data-i18n-icon="projects"]').textContent === 'Projects', '8. Desktop icon restores to English ("Projects")');
+            } catch (err) {
+                assert(false, `Unexpected test runner error: ${err.message}`);
+            }
+
+            summaryDiv.textContent = `Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
+            summaryDiv.style.color = failed === 0 ? '#11cd2f' : '#ff5555';
+            summaryDiv.dataset.failed = String(failed);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cezar-Adrian Coman — Cezar-OS Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23020502' stroke='%2311cd2f' stroke-width='2'/%3E%3Cpath d='M8 11l6 5-6 5M16 21h8' stroke='%2311cd2f' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/apps.css">
+</head>
+
+<body>
+    <div class="page-shell">
+        <div class="setup">
+            <div class="unitate">
+                <div class="power-led" id="powerLed"></div>
+                <button type="button" class="power-button" aria-label="Power Button" aria-pressed="false">
+                    <svg viewBox="0 0 24 24"><path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+                </button>
+            </div>
+
+            <div class="monitor">
+                <button type="button" class="power-button" aria-label="Power Button" aria-pressed="false">
+                    <svg viewBox="0 0 24 24"><path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+                </button>
+
+                <div class="screencontent" id="screencontent">
+                    <div class="crt-scanlines" id="crtScanlines"></div>
+
+                    <div class="window-controls">
+                        <button type="button" class="fullscreen-btn" id="fullscreenBtn" aria-label="Enter Fullscreen">⛶</button>
+                    </div>
+
+                    <div class="boot-text" id="bootText">
+                        <div class="boot-log" id="bootLog"></div>
+                        <div class="boot-title" id="bootTitle">Booting Cezar-OS</div><span class="dots"></span>
+                    </div>
+
+                    <div class="shutdown-text" id="shutdownText" data-text="Shutting down">Shutting down<span class="dots"></span></div>
+
+                    <div class="desktop" id="desktop">
+                        <div class="icon-container">
+                            <div class="icon" role="button" tabindex="0" data-window="projectsWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M9 13l-2 2 2 2M15 13l2 2-2 2"/></svg>
+                                </div>
+                                <p data-i18n-icon="projects">Projects</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="cvWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                </div>
+                                <p data-i18n-icon="cv">Resume / CV</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="terminalWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 15 10 12 7 9"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
+                                </div>
+                                <p data-i18n-icon="terminal">Terminal</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="minesweeperWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M12 3v5M12 18v3M4 13h3M17 13h3M6.3 7.3l2.2 2.2M15.5 16.5l2.2 2.2M17.7 7.3l-2.2 2.2M8.5 16.5l-2.2 2.2"/></svg>
+                                </div>
+                                <p data-i18n-icon="minesweeper">Minesweeper</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="photosWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                                </div>
+                                <p data-i18n-icon="gallery">Gallery</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="formWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+                                </div>
+                                <p data-i18n-icon="contact">Contact</p>
+                            </div>
+
+                            <div class="icon" role="button" tabindex="0" data-window="mapWindow">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                </div>
+                                <p data-i18n-icon="map">Location</p>
+                            </div>
+
+                            <a class="icon icon-link" href="https://github.com/ADCezar" target="_blank" rel="noopener noreferrer">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-6 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                </div>
+                                <p data-i18n-icon="github">GitHub</p>
+                            </a>
+
+                            <a class="icon icon-link" href="https://www.linkedin.com/in/cezarcoman/" target="_blank" rel="noopener noreferrer">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="11" x2="8" y2="17"/><line x1="8" y1="8" x2="8" y2="8.01"/><path d="M12 17v-6M16 17v-3.5a2.5 2.5 0 0 0-4-2"/></svg>
+                                </div>
+                                <p data-i18n-icon="linkedin">LinkedIn</p>
+                            </a>
+
+                            <a class="icon icon-link" href="https://tryhackme.com/p/koceanu" target="_blank" rel="noopener noreferrer">
+                                <div class="icon-svg">
+                                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                                </div>
+                                <p data-i18n-icon="tryhackme">TryHackMe</p>
+                            </a>
+                        </div>
+
+                        <!-- Projects Window -->
+                        <div class="form-window" id="projectsWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="projectsWindow">Projects Explorer</span>
+                                <button type="button" class="close-btn" aria-label="Close Projects">✖</button>
+                            </div>
+                            <div class="form-content">
+                                <div class="filter-bar" id="projectFilters"></div>
+                                <div class="projects-grid" id="projectsGrid"></div>
+                            </div>
+                        </div>
+
+                        <!-- Resume / CV Window (Privacy-safe, zero personal phone number) -->
+                        <div class="form-window" id="cvWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="cvWindow">Resume / CV — Cezar-Adrian Coman</span>
+                                <button type="button" class="close-btn" aria-label="Close CV">✖</button>
+                            </div>
+                            <div class="form-content">
+                                <div class="cv-content">
+                                    <div class="cv-header-card">
+                                        <h2>CEZAR-ADRIAN COMAN</h2>
+                                        <div class="cv-meta">
+                                            <span>Bucharest, Romania</span>
+                                            <span>comanczr@gmail.com</span>
+                                            <a href="https://github.com/ADCezar" target="_blank" rel="noopener noreferrer">github.com/ADCezar ↗</a>
+                                            <a href="https://www.linkedin.com/in/cezarcoman/" target="_blank" rel="noopener noreferrer">linkedin.com/in/cezarcoman ↗</a>
+                                        </div>
+                                    </div>
+
+                                    <div data-lang-block="en">
+                                        <div class="cv-section">
+                                            <h3>Education</h3>
+                                            <div class="cv-item">
+                                                <strong>B.Sc. in Systems Engineering (Applied Informatics)</strong> — Faculty of Automatic Control &amp; Computer Science, UPB (2024 – Present)<br>
+                                                <small>Relevant coursework: C/C++ &amp; OOP, Algorithm Design, Databases (SQL), Java Web Applications, Machine Learning Techniques, Computer Architecture, Control Systems.</small>
+                                            </div>
+                                            <div class="cv-item">
+                                                <strong>High School Baccalaureate Diploma</strong> — Ion Creangă National College (2020 – 2024)
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Experience</h3>
+                                            <div class="cv-item">
+                                                <strong>Polling Station Electoral Board Member</strong> — Electoral Commission (12/2024 – 12/2025)<br>
+                                                <small>Executed organizational and compliance operations across the 2024 Parliamentary, 2025 Presidential, and Bucharest Mayoral Elections.</small>
+                                            </div>
+                                            <div class="cv-item">
+                                                <strong>Mechanical Team Member &amp; Coordinator</strong> — H-Tech Robotics (FTC, 09/2021 – 08/2023)<br>
+                                                <small>Mechanical design, robot assembly, and cross-team coordination; contributed to 3rd Place in FTC Think Award 2023.</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Technical Skills</h3>
+                                            <div class="cv-skills-grid">
+                                                <div class="cv-skill-box"><strong>Advanced:</strong> C, C++, AI Prompt Engineering &amp; System Design, Microsoft Office</div>
+                                                <div class="cv-skill-box"><strong>Intermediate:</strong> Python, JavaScript, HTML/CSS, Luau &amp; Rojo, Embedded C/C++ (ESP32), Linux (Bash, systemd), Git, SQL, MATLAB</div>
+                                                <div class="cv-skill-box"><strong>Basic:</strong> Java (Spring Boot), Blender (3D), Azure VM, REST APIs, Hardware Soldering, Cybersecurity Fundamentals</div>
+                                                <div class="cv-skill-box"><strong>Languages:</strong> Romanian (Native), English (Excellent), French (Elementary), Spanish (Beginner)</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Certificates &amp; Awards</h3>
+                                            <div class="cv-item">MathWorks Control System Analysis Techniques (2025) · TryHackMe Pre-Security (2025) · ECDL START BAC (2024)</div>
+                                            <div class="cv-item">FTC Think Award 3rd Place (2023) · Best Technological Component — Early Innovators (2022)</div>
+                                        </div>
+                                    </div>
+
+                                    <div data-lang-block="ro" style="display: none;">
+                                        <div class="cv-section">
+                                            <h3>Educație</h3>
+                                            <div class="cv-item">
+                                                <strong>Licență în Ingineria Sistemelor (Informatică Aplicată)</strong> — Facultatea de Automatică și Calculatoare, UPB (2024 – Prezent)<br>
+                                                <small>Materii relevante: C/C++ &amp; POO, Proiectarea Algoritmilor, Baze de Date (SQL), Aplicații Web Java, Tehnici de Învățare Automată, Arhitectura Calculatoarelor.</small>
+                                            </div>
+                                            <div class="cv-item">
+                                                <strong>Diplomă de Bacalaureat</strong> — Colegiul Național „Ion Creangă” (2020 – 2024)
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Experiență</h3>
+                                            <div class="cv-item">
+                                                <strong>Membru Birou Electoral Secție de Votare</strong> — Comisia Electorală (12/2024 – 12/2025)<br>
+                                                <small>Activități organizatorice și de conformitate la alegerile parlamentare 2024, prezidențiale 2025 și locale 2025.</small>
+                                            </div>
+                                            <div class="cv-item">
+                                                <strong>Membru &amp; Coordonator Echipă Mecanică</strong> — H-Tech Robotics (FTC, 09/2021 – 08/2023)<br>
+                                                <small>Design mecanic, asamblare și coordonare inter-departamentală; locul 3 la FTC Think Award 2023.</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Competențe Tehnice</h3>
+                                            <div class="cv-skills-grid">
+                                                <div class="cv-skill-box"><strong>Avansat:</strong> C, C++, AI Prompt Engineering &amp; System Design, Microsoft Office</div>
+                                                <div class="cv-skill-box"><strong>Intermediar:</strong> Python, JavaScript, HTML/CSS, Luau &amp; Rojo, Embedded C/C++ (ESP32), Linux (Bash, systemd), Git, SQL, MATLAB</div>
+                                                <div class="cv-skill-box"><strong>Bază:</strong> Java (Spring Boot), Blender (3D), Azure VM, REST APIs, Hardware Soldering, Cybersecurity Fundamentals</div>
+                                                <div class="cv-skill-box"><strong>Limbi:</strong> Română (Nativ), Engleză (Excelent), Franceză (Elementar), Spaniolă (Începător)</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="cv-section">
+                                            <h3>Certificări &amp; Premii</h3>
+                                            <div class="cv-item">MathWorks Control System Analysis Techniques (2025) · TryHackMe Pre-Security (2025) · ECDL START BAC (2024)</div>
+                                            <div class="cv-item">FTC Think Award Locul 3 (2023) · Cea mai bună componentă tehnologică — Early Innovators (2022)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terminal Window -->
+                        <div class="form-window" id="terminalWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="terminalWindow">Cezar-OS Terminal</span>
+                                <button type="button" class="close-btn" aria-label="Close Terminal">✖</button>
+                            </div>
+                            <div class="form-content terminal-body">
+                                <div class="terminal-chips">
+                                    <button type="button" class="term-chip" data-cmd="help">help</button>
+                                    <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+                                    <button type="button" class="term-chip" data-cmd="skills">skills</button>
+                                    <button type="button" class="term-chip" data-cmd="neofetch">neofetch</button>
+                                    <button type="button" class="term-chip" data-cmd="projects">projects</button>
+                                    <button type="button" class="term-chip" data-cmd="minesweeper">minesweeper</button>
+                                </div>
+                                <div class="terminal-output" id="terminalOutput"></div>
+                                <form class="terminal-input-row" id="terminalForm">
+                                    <span class="term-prompt">cezar@acs:~$</span>
+                                    <input type="text" id="terminalInput" autocomplete="off" spellcheck="false" placeholder="Type a command (try 'help' or 'neofetch')...">
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Minesweeper Window -->
+                        <div class="form-window" id="minesweeperWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="minesweeperWindow">Minesweeper.exe</span>
+                                <button type="button" class="close-btn" aria-label="Close Minesweeper">✖</button>
+                            </div>
+                            <div class="form-content ms-content">
+                                <div class="ms-toolbar">
+                                    <button type="button" class="ms-diff-btn active" data-diff="easy" data-i18n="msEasy">Easy (9×9)</button>
+                                    <button type="button" class="ms-diff-btn" data-diff="medium" data-i18n="msMedium">Medium (12×12)</button>
+                                    <button type="button" class="ms-diff-btn" data-diff="hard" data-i18n="msHard">Hard (16×12)</button>
+                                    <button type="button" class="ms-tool-btn" id="msFlagModeBtn" data-i18n="msFlagMode">Flag Mode</button>
+                                    <button type="button" class="ms-tool-btn" id="msResetBtn" data-i18n="msRestart">Restart</button>
+                                </div>
+                                <div class="ms-stats">
+                                    <span><span data-i18n="msMinesLabel">Mines</span>: <strong id="msMinesLeft">10</strong></span>
+                                    <span><span data-i18n="msTimeLabel">Time</span>: <strong id="msTimer">0</strong>s</span>
+                                    <span><span data-i18n="msBestLabel">Best</span>: <strong id="msBestTime">--</strong></span>
+                                </div>
+                                <div class="ms-status" id="msStatus"></div>
+                                <div class="ms-board-wrap">
+                                    <div class="ms-board" id="minesweeperBoard"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gallery Window (Folders + Lightbox) -->
+                        <div class="form-window" id="photosWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="photosWindow">Photo Gallery</span>
+                                <button type="button" class="close-btn" aria-label="Close Photos">✖</button>
+                            </div>
+                            <div class="form-content">
+                                <div class="gallery-toolbar">
+                                    <span class="gallery-breadcrumb" id="galleryBreadcrumb">/Gallery</span>
+                                    <button type="button" class="crt-btn" id="galleryBackBtn" style="display: none;">← Back to Folders</button>
+                                </div>
+                                <div class="photo-grid" id="photoGrid"></div>
+                                <div class="lightbox" id="lightbox" style="display: none;">
+                                    <button type="button" class="close-btn" aria-label="Close Lightbox">✖</button>
+                                    <button type="button" class="nav-btn prev-btn" aria-label="Previous Photo">←</button>
+                                    <img id="lightboxImage" src="" alt="Enlarged Photo">
+                                    <div class="lightbox-meta">
+                                        <span id="lightboxCaption"></span>
+                                        <span id="lightboxCounter"></span>
+                                    </div>
+                                    <button type="button" class="nav-btn next-btn" aria-label="Next Photo">→</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Window -->
+                        <div class="form-window" id="formWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="formWindow">Contact Me</span>
+                                <button type="button" class="close-btn" aria-label="Close Contact Form">✖</button>
+                            </div>
+                            <div class="form-content">
+                                <div class="contact-direct-bar">
+                                    <span><span data-i18n="contactDirect">Direct email:</span> <strong>comanczr@gmail.com</strong></span>
+                                    <div class="contact-direct-actions">
+                                        <button type="button" class="crt-btn" id="copyEmailBtn" data-i18n="copyEmail">Copy Email</button>
+                                        <a class="crt-btn" href="https://github.com/ADCezar" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                                        <a class="crt-btn" href="https://www.linkedin.com/in/cezarcoman/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                                    </div>
+                                </div>
+                                <form class="contact-form" id="contactForm">
+                                    <div>
+                                        <label for="nume" data-i18n="formName">Name:</label>
+                                        <input type="text" id="nume" name="nume" placeholder="Your name" required>
+                                    </div>
+                                    <div>
+                                        <label for="email" data-i18n="formEmail">Email:</label>
+                                        <input type="email" id="email" name="email" placeholder="name@example.com" required>
+                                    </div>
+                                    <div>
+                                        <label for="companie" data-i18n="formCompany">Company / Team:</label>
+                                        <input type="text" id="companie" name="companie" placeholder="Company or organization (optional)">
+                                    </div>
+                                    <div>
+                                        <label for="mesaj" data-i18n="formMessage">Message:</label>
+                                        <textarea id="mesaj" name="mesaj" placeholder="Write your message here..." required></textarea>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" data-i18n="formSubmit">Prepare Email</button>
+                                        <button type="reset" data-i18n="formReset">Reset</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Location / Map Window -->
+                        <div class="form-window" id="mapWindow" style="display: none;">
+                            <div class="form-header">
+                                <span data-i18n-win="mapWindow">Location — Bucharest, Romania</span>
+                                <button type="button" class="close-btn" aria-label="Close Location">✖</button>
+                            </div>
+                            <div class="form-content map-content">
+                                <iframe class="map-frame"
+                                    title="Bucharest Map"
+                                    src="https://www.openstreetmap.org/export/embed.html?bbox=25.96%2C44.36%2C26.22%2C44.52&layer=mapnik&marker=44.4268%2C26.1025"
+                                    loading="lazy"></iframe>
+                                <div class="map-footer">
+                                    <span data-i18n="mapCaption">Faculty of Automatic Control &amp; Computer Science — Bucharest, RO</span>
+                                    <a class="crt-btn" href="https://www.openstreetmap.org/?mlat=44.4268&mlon=26.1025#map=13/44.4268/26.1025" target="_blank" rel="noopener noreferrer" data-i18n="mapOpenExternal">Open in OpenStreetMap ↗</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="confirmation-message" id="confirmationMessage" style="display: none;">
+                        <div class="confirmation-content">
+                            <p data-i18n="confirmText">Your message is ready! Click below to open it in your email app or copy it.</p>
+                            <div class="form-actions" style="justify-content: center;">
+                                <a class="crt-btn" id="confirmOpenMail" href="mailto:comanczr@gmail.com" data-i18n="confirmOpenMail">Open Email App</a>
+                                <button type="button" class="crt-btn" id="confirmOkBtn" data-i18n="confirmOk">OK</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="os-taskbar" id="osTaskbar">
+                        <div class="taskbar-windows" id="taskbarWindows"></div>
+                        <div class="taskbar-tray">
+                            <button type="button" class="tray-btn active" id="crtBtn" title="Toggle CRT Scanlines">CRT</button>
+                            <button type="button" class="tray-btn" id="langBtn" title="Switch Language EN/RO">EN</button>
+                            <div class="volume-control" id="volumeControl">
+                                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.2" aria-label="Volume Slider">
+                                <div class="sound" id="volumeBtn" role="button" tabindex="0" aria-label="Mute/Unmute">
+                                    <div class="sound-icon"></div>
+                                    <div class="sound-wave sound-wave_one"></div>
+                                    <div class="sound-wave sound-wave_two"></div>
+                                </div>
+                            </div>
+                            <span class="os-clock" id="osClock">00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="startup-message" id="startupMessage"></div>
+    </div>
+
+    <audio id="fanSound" loop>
+        <source src="assets/sound/fan.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="clickSound">
+        <source src="assets/sound/click.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/data.js"></script>
+    <script src="js/minesweeper.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
