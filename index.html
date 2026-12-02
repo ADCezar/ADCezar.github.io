@@ -40,6 +40,7 @@
 
                 <div class="screencontent" id="screencontent">
                     <div class="crt-scanlines" id="crtScanlines"></div>
+                    <div class="crt-wake-beam" id="crtWakeBeam" aria-hidden="true"></div>
 
                     <div class="window-controls">
                         <button type="button" class="fullscreen-btn" id="fullscreenBtn" aria-label="Enter Fullscreen">⛶</button>
@@ -48,15 +49,16 @@
                     <section class="standby-screen" id="standbyScreen" aria-label="Standby screen">
                         <div class="standby-status">
                             <span class="standby-dot" aria-hidden="true"></span>
-                            <span data-i18n="standbyStatus">STANDBY // SIGNAL READY</span>
+                            <span data-i18n="standbyStatus">STANDBY</span>
                         </div>
                         <h2 class="standby-name">CEZAR-ADRIAN COMAN</h2>
-                        <p class="standby-role" data-i18n="standbyRole">Systems Engineering @ UPB ACS · Full-Stack · AI/ML · Embedded ESP32</p>
-                        <button type="button" class="crt-btn standby-boot-btn" id="standbyBootBtn" data-i18n="standbyBootBtn">⏻ Power On Cezar-OS</button>
+                        <p class="standby-role" data-i18n="standbyRole">UPB ACS · Systems Engineering</p>
+                        <button type="button" class="crt-btn standby-boot-btn" id="standbyBootBtn" data-i18n="standbyBootBtn">⏻ Power On</button>
                         <nav class="standby-quicklinks" aria-label="Quick open portfolio sections">
-                            <span class="standby-quick-label" data-i18n="standbyQuickLabel">Quick open:</span>
                             <a class="standby-link" href="#projects" data-i18n-icon="projects">Projects</a>
+                            <span class="standby-sep" aria-hidden="true">/</span>
                             <a class="standby-link" href="#cv" data-i18n-icon="cv">Resume / CV</a>
+                            <span class="standby-sep" aria-hidden="true">/</span>
                             <a class="standby-link" href="#terminal" data-i18n-icon="terminal">Terminal</a>
                         </nav>
                     </section>

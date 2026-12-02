@@ -184,7 +184,20 @@
                 assert(doc.getElementById('msMinesLeft').textContent === '9', '6. Minesweeper flag decrements Mines counter from 10 to 9');
                 ms.toggleFlag(flagR, flagC);
                 assert(doc.getElementById('msMinesLeft').textContent === '10', '6. Minesweeper unflag restores Mines counter to 10');
-                doc.querySelector('#minesweeperWindow .close-btn').click();
+
+                // 6b. Window clamping on out-of-bounds coords / resize + taskbar close button
+                const msWin = doc.getElementById('minesweeperWindow');
+                msWin.style.left = '-200px';
+                msWin.style.top = '-120px';
+                win.CezarOS.clampWindows();
+                win.dispatchEvent(new win.Event('resize'));
+                const deskRect = desktop.getBoundingClientRect();
+                const msRect = msWin.getBoundingClientRect();
+                assert(msRect.top >= deskRect.top && msRect.left >= deskRect.left, '6b. Clamping keeps dragged Minesweeper inside monitor bounds');
+                const taskbarCloseBtn = doc.querySelector('#taskbarWindows .taskbar-win-close');
+                assert(!!taskbarCloseBtn, '6b. Taskbar renders direct close (×) button for open window');
+                taskbarCloseBtn.click();
+                assert(msWin.style.display === 'none', '6b. Clicking taskbar × button closes Minesweeper cleanly');
 
                 // 7. Terminal commands
                 win.CezarOS.openWindow('terminalWindow');
@@ -245,6 +258,8 @@
                 assert(doc.getElementById('companie')?.getAttribute('autocomplete') === 'organization', '11. Contact company input declares autocomplete="organization"');
                 assert(!!doc.getElementById('terminalInput')?.getAttribute('aria-label'), '11. Terminal input has an accessible aria-label');
                 assert(!doc.getElementById('lightboxImage')?.hasAttribute('src'), '11. Closed lightbox image has no src attribute');
+                assert(!!doc.getElementById('crtWakeBeam'), '11. CRT wake beam transition element exists');
+                assert(doc.querySelectorAll('#standbyScreen .standby-link[href]').length === 3, '11. Standby screen exposes 3 valid quick-open links');
             } catch (err) {
                 assert(false, `Unexpected test runner error: ${err.message}`);
             }

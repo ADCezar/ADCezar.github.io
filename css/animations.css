@@ -97,3 +97,44 @@
         box-shadow: 0 0 10px rgba(17, 205, 47, 0.75), 0 0 0 0 rgba(17, 205, 47, 0);
     }
 }
+
+@keyframes crtWakeBeam {
+    0% {
+        opacity: 0.9;
+        transform: scaleY(0.015) scaleX(0.25);
+    }
+    35% {
+        opacity: 0.85;
+        transform: scaleY(0.04) scaleX(1);
+    }
+    70% {
+        opacity: 0.35;
+        transform: scaleY(1) scaleX(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scaleY(1) scaleX(1);
+    }
+}
+
+@keyframes bootFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -48%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+@keyframes bootLineReveal {
+    from {
+        opacity: 0;
+        transform: translateX(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

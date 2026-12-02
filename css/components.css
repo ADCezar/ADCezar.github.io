@@ -157,27 +157,82 @@
     height: 3px;
 }
 
-.taskbar-win-btn {
-    background: rgba(17, 205, 47, 0.1);
+.taskbar-win-item {
+    display: inline-flex;
+    align-items: stretch;
     border: 1px solid rgba(17, 205, 47, 0.5);
-    color: #11cd2f;
     border-radius: 4px;
-    padding: 3px 8px;
+    background: rgba(17, 205, 47, 0.1);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.taskbar-win-item:hover {
+    border-color: #11cd2f;
+    background: rgba(17, 205, 47, 0.18);
+}
+
+.taskbar-win-item.active {
+    background: #11cd2f;
+    border-color: #11cd2f;
+}
+
+.taskbar-win-btn {
+    background: transparent;
+    border: 0;
+    color: #11cd2f;
+    padding: 3px 6px 3px 8px;
     min-height: 26px;
     font-size: 11px;
     font-family: inherit;
     white-space: nowrap;
-    max-width: 160px;
+    max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
     margin: 0;
 }
 
-.taskbar-win-btn.active,
 .taskbar-win-btn:hover {
-    background: #11cd2f;
+    color: #d6ffd9;
+}
+
+.taskbar-win-item.active .taskbar-win-btn,
+.taskbar-win-item.active .taskbar-win-btn:hover {
     color: #020502;
     font-weight: bold;
+}
+
+.taskbar-win-close {
+    background: transparent;
+    border: 0;
+    border-left: 1px solid rgba(17, 205, 47, 0.35);
+    color: #9ef7a9;
+    padding: 0 7px;
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+
+.taskbar-win-close:hover {
+    background: rgba(255, 107, 107, 0.22);
+    color: #ff8585;
+}
+
+.taskbar-win-item.active .taskbar-win-close {
+    border-left-color: rgba(2, 5, 2, 0.25);
+    color: #020502;
+    font-weight: bold;
+}
+
+.taskbar-win-item.active .taskbar-win-close:hover {
+    background: rgba(2, 5, 2, 0.18);
+    color: #020502;
 }
 
 .taskbar-tray {
@@ -371,6 +426,7 @@
     .filter-pill,
     .project-link,
     .taskbar-win-btn,
+    .taskbar-win-close,
     .tray-btn,
     .close-btn,
     .power-button,
@@ -840,6 +896,14 @@ textarea {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .boot-text.is-entering {
+        animation: bootFadeIn 0.26s ease-out;
+    }
+
+    .boot-log > div {
+        animation: bootLineReveal 0.22s ease-out both;
+    }
+
     .boot-title.glitch,
     .shutdown-title.glitch {
         animation: glitch 0.55s infinite alternate;

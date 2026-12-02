@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const startupMessage = document.getElementById('startupMessage');
     const standbyScreen = document.getElementById('standbyScreen');
     const standbyBootBtn = document.getElementById('standbyBootBtn');
+    const crtWakeBeam = document.getElementById('crtWakeBeam');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     const crtBtn = document.getElementById('crtBtn');
     const crtScanlines = document.getElementById('crtScanlines');
@@ -47,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeConfirmationBtn = document.getElementById('confirmOkBtn');
 
     const fastBoot = window.__CEZAR_OS_FASTBOOT === true || new URLSearchParams(window.location.search).get('fastboot') === '1';
+    const WAKE_MS = fastBoot ? 0 : 360;
     const BOOT_MS = fastBoot ? 40 : 1550;
     const SHUTDOWN_MS = fastBoot ? 40 : 1100;
     const AUDIO_FADE_MS = fastBoot ? 40 : 1800;
@@ -57,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isTransitioning = false;
     let fadeInterval = null;
     let topZ = 510;
+    let powerTimers = [];
 
     let currentCategory = 'all';
     let currentFolderId = null;
@@ -173,6 +176,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 15000);
 
     // Window Management
+    function isCompactViewport() {
+        return window.innerWidth <= 820 || window.innerHeight <= 580;
+    }
+
     function getAllWindows() {
         return Array.from(document.querySelectorAll('.form-window'));
     }
@@ -181,32 +188,106 @@ document.addEventListener('DOMContentLoaded', () => {
         return getAllWindows().filter(w => w.style.display !== 'none' && w.style.display !== '');
     }
 
+    function clampWindowPosition(win) {
+        if (!win || !desktop) return;
+        if (win.style.display === 'none' || win.style.display === '') return;
+
+        if (isCompactViewport()) {
+            win.style.left = '';
+            win.style.top = '';
+            return;
+        }
+
+        if (!win.style.left && !win.style.top) return;
+
+        const pw = desktop.clientWidth;
+        const ph = desktop.clientHeight;
+        const winW = win.offsetWidth;
+        const winH = win.offsetHeight;
+        if (pw <= 0 || ph <= 0 || winW <= 0 || winH <= 0) return;
+
+        const pad = 8;
+        const taskbarH = 38;
+        const desktopRect = desktop.getBoundingClientRect();
+        const winRect = win.getBoundingClientRect();
+
+        let cx = parseFloat(win.style.left);
+        if (Number.isNaN(cx)) cx = winRect.left - desktopRect.left + winW / 2;
+        let cy = parseFloat(win.style.top);
+        if (Number.isNaN(cy)) cy = winRect.top - desktopRect.top + winH / 2;
+
+        const minCx = winW + pad * 2 <= pw ? winW / 2 + pad : pw / 2;
+        const maxCx = winW + pad * 2 <= pw ? pw - winW / 2 - pad : pw / 2;
+        const minCy = winH / 2 + pad;
+        const maxCy = Math.max(minCy, ph - taskbarH - pad - winH / 2);
+
+        const clampedCx = Math.max(minCx, Math.min(maxCx, cx));
+        const clampedCy = Math.max(minCy, Math.min(maxCy, cy));
+
+        win.style.left = `${Math.round(clampedCx)}px`;
+        win.style.top = `${Math.round(clampedCy)}px`;
+    }
+
+    function clampAllOpenWindows() {
+        getOpenWindows().forEach(clampWindowPosition);
+    }
+
     function refreshTaskbar() {
         if (!taskbarWindows) return;
         taskbarWindows.innerHTML = '';
         const openWins = getOpenWindows();
         const highestZ = openWins.reduce((mx, w) => Math.max(mx, Number(w.style.zIndex || 500)), 0);
+        const dict = t();
 
         openWins.forEach(win => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'taskbar-win-btn';
-            if (Number(win.style.zIndex || 500) === highestZ) {
-                btn.classList.add('active');
-            }
             const titleKey = win.id;
-            btn.textContent = t().windows[titleKey] || win.id;
-            btn.addEventListener('click', () => {
+            const winTitle = (dict.windows && dict.windows[titleKey]) || win.id;
+            const closePrefix = dict.closeWindowLabel || 'Close';
+
+            const item = document.createElement('div');
+            item.className = 'taskbar-win-item';
+            if (Number(win.style.zIndex || 500) === highestZ) {
+                item.classList.add('active');
+            }
+
+            const focusBtn = document.createElement('button');
+            focusBtn.type = 'button';
+            focusBtn.className = 'taskbar-win-btn';
+            focusBtn.textContent = winTitle;
+            focusBtn.addEventListener('click', () => {
                 playClickSound();
                 bringToFront(win);
             });
-            taskbarWindows.appendChild(btn);
+            focusBtn.addEventListener('auxclick', (ev) => {
+                if (ev.button === 1) {
+                    ev.preventDefault();
+                    playClickSound();
+                    closeWindowEl(win);
+                }
+            });
+
+            const closeTabBtn = document.createElement('button');
+            closeTabBtn.type = 'button';
+            closeTabBtn.className = 'taskbar-win-close';
+            closeTabBtn.setAttribute('aria-label', `${closePrefix} ${winTitle}`);
+            closeTabBtn.title = closePrefix;
+            closeTabBtn.textContent = '×';
+            closeTabBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                playClickSound();
+                closeWindowEl(win);
+            });
+
+            item.appendChild(focusBtn);
+            item.appendChild(closeTabBtn);
+            taskbarWindows.appendChild(item);
         });
     }
 
     function bringToFront(win) {
         topZ += 1;
         win.style.zIndex = String(topZ);
+        clampWindowPosition(win);
         refreshTaskbar();
     }
 
@@ -215,6 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!win) return;
         win.style.display = 'flex';
         bringToFront(win);
+        requestAnimationFrame(() => clampWindowPosition(win));
         if (winId === 'photosWindow') {
             renderGallery();
         }
@@ -227,6 +309,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeWindowEl(win) {
         if (!win) return;
         win.style.display = 'none';
+        win.style.left = '';
+        win.style.top = '';
         if (win.id === 'photosWindow') closeLightbox();
         refreshTaskbar();
     }
@@ -234,6 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeAllWindows() {
         getAllWindows().forEach(w => {
             w.style.display = 'none';
+            w.style.left = '';
+            w.style.top = '';
         });
         closeLightbox();
         refreshTaskbar();
@@ -254,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             header.addEventListener('mousedown', (ev) => {
                 if (ev.target.closest('.close-btn')) return;
-                if (!desktop || window.innerWidth <= 820) return;
+                if (!desktop || isCompactViewport()) return;
                 dragging = true;
                 bringToFront(win);
                 const rect = win.getBoundingClientRect();
@@ -270,30 +356,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!dragging || !desktop) return;
                 const dx = ev.clientX - startX;
                 const dy = ev.clientY - startY;
-                const pw = desktop.clientWidth;
-                const ph = desktop.clientHeight;
-                const nx = Math.max(80, Math.min(pw - 80, origLeft + dx));
-                const ny = Math.max(60, Math.min(ph - 60, origTop + dy));
-                win.style.left = `${nx}px`;
-                win.style.top = `${ny}px`;
+                win.style.left = `${origLeft + dx}px`;
+                win.style.top = `${origTop + dy}px`;
+                clampWindowPosition(win);
             });
 
             window.addEventListener('mouseup', () => {
                 dragging = false;
             });
         });
+
+        window.addEventListener('resize', clampAllOpenWindows);
+        if (desktop && typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(clampAllOpenWindows);
+            ro.observe(desktop);
+        }
     }
 
     // Power Button Logic
+    function clearPowerTimers() {
+        powerTimers.forEach(id => clearTimeout(id));
+        powerTimers = [];
+    }
+
     function renderBootLines() {
         if (!bootLog || !bootTitle) return;
         bootTitle.textContent = t().bootTitle;
-        bootLog.innerHTML = t().bootLines.map(line => `<div>&gt; ${line}</div>`).join('');
+        bootLog.innerHTML = t().bootLines
+            .map((line, i) => `<div${fastBoot ? '' : ` style="animation-delay:${i * 140}ms"`}>&gt; ${line}</div>`)
+            .join('');
     }
 
     function handlePowerButtonClick() {
         if (isTransitioning) return;
         isTransitioning = true;
+        clearPowerTimers();
         playClickSound();
         isPowerOn = !isPowerOn;
 
@@ -305,13 +402,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (powerLed) powerLed.classList.toggle('active', isPowerOn);
         if (monitor) monitor.classList.toggle('on', isPowerOn);
 
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const wakeDelay = (fastBoot || reduceMotion) ? 0 : WAKE_MS;
+
         if (isPowerOn) {
             if (startupMessage) startupMessage.classList.add('is-hidden');
-            if (standbyScreen) standbyScreen.classList.add('is-hidden');
             if (shutdownText) shutdownText.style.display = 'none';
-            renderBootLines();
-            if (bootText) bootText.style.display = 'block';
-            if (bootTitle) bootTitle.classList.add('glitch');
             if (desktop) desktop.classList.remove('shown');
             if (osTaskbar) osTaskbar.classList.remove('shown');
 
@@ -319,17 +415,60 @@ document.addEventListener('DOMContentLoaded', () => {
                 fadeInSound(fanSound, AUDIO_FADE_MS);
             }
 
-            setTimeout(() => {
-                if (bootText) bootText.style.display = 'none';
-                if (bootTitle) bootTitle.classList.remove('glitch');
-                if (desktop) desktop.classList.add('shown');
-                if (osTaskbar) osTaskbar.classList.add('shown');
-                powerButtons.forEach(btn => { btn.disabled = false; });
-                isTransitioning = false;
-            }, BOOT_MS);
+            if (wakeDelay > 0) {
+                if (standbyScreen) standbyScreen.classList.add('is-powering-on');
+                if (crtWakeBeam) {
+                    crtWakeBeam.classList.remove('active');
+                    void crtWakeBeam.offsetWidth;
+                    crtWakeBeam.classList.add('active');
+                }
+            } else if (standbyScreen) {
+                standbyScreen.classList.add('is-hidden');
+            }
+
+            const startBootPhase = () => {
+                if (!isPowerOn) return;
+                if (standbyScreen) {
+                    standbyScreen.classList.remove('is-powering-on');
+                    standbyScreen.classList.add('is-hidden');
+                }
+                renderBootLines();
+                if (bootText) {
+                    bootText.classList.toggle('is-entering', wakeDelay > 0);
+                    bootText.style.display = 'block';
+                }
+                if (bootTitle) bootTitle.classList.add('glitch');
+
+                powerTimers.push(setTimeout(() => {
+                    if (bootText) {
+                        bootText.style.display = 'none';
+                        bootText.classList.remove('is-entering');
+                    }
+                    if (crtWakeBeam) crtWakeBeam.classList.remove('active');
+                    if (bootTitle) bootTitle.classList.remove('glitch');
+                    if (desktop) desktop.classList.add('shown');
+                    if (osTaskbar) osTaskbar.classList.add('shown');
+                    clampAllOpenWindows();
+                    powerButtons.forEach(btn => { btn.disabled = false; });
+                    isTransitioning = false;
+                }, BOOT_MS));
+            };
+
+            if (wakeDelay > 0) {
+                powerTimers.push(setTimeout(startBootPhase, wakeDelay));
+            } else {
+                startBootPhase();
+            }
         } else {
-            if (standbyScreen) standbyScreen.classList.add('is-hidden');
-            if (bootText) bootText.style.display = 'none';
+            if (crtWakeBeam) crtWakeBeam.classList.remove('active');
+            if (standbyScreen) {
+                standbyScreen.classList.remove('is-powering-on');
+                standbyScreen.classList.add('is-hidden');
+            }
+            if (bootText) {
+                bootText.style.display = 'none';
+                bootText.classList.remove('is-entering');
+            }
             if (bootTitle) bootTitle.classList.remove('glitch');
             if (desktop) desktop.classList.remove('shown');
             if (osTaskbar) osTaskbar.classList.remove('shown');
@@ -354,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 fadeOutSound(fanSound, AUDIO_FADE_MS);
             }
 
-            setTimeout(() => {
+            powerTimers.push(setTimeout(() => {
                 if (shutdownTitle) {
                     shutdownTitle.classList.remove('glitch');
                 }
@@ -365,11 +504,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     startupMessage.classList.remove('is-hidden');
                 }
                 if (!isPowerOn && standbyScreen) {
-                    standbyScreen.classList.remove('is-hidden');
+                    standbyScreen.classList.remove('is-powering-on', 'is-hidden');
                 }
                 powerButtons.forEach(btn => { btn.disabled = false; });
                 isTransitioning = false;
-            }, SHUTDOWN_MS);
+            }, SHUTDOWN_MS));
         }
     }
 
@@ -377,6 +516,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (standbyBootBtn) {
         standbyBootBtn.addEventListener('click', () => {
             if (!isPowerOn) handlePowerButtonClick();
+        });
+    }
+    if (standbyScreen) {
+        standbyScreen.addEventListener('click', (ev) => {
+            if (isPowerOn || ev.target.closest('a, button')) return;
+            handlePowerButtonClick();
         });
     }
 
@@ -889,7 +1034,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (powerLed) powerLed.classList.add('active');
         if (monitor) monitor.classList.add('on');
         if (startupMessage) startupMessage.classList.add('is-hidden');
-        if (standbyScreen) standbyScreen.classList.add('is-hidden');
+        if (standbyScreen) {
+            standbyScreen.classList.remove('is-powering-on');
+            standbyScreen.classList.add('is-hidden');
+        }
+        if (crtWakeBeam) crtWakeBeam.classList.remove('active');
         if (bootText) bootText.style.display = 'none';
         if (shutdownText) shutdownText.style.display = 'none';
         if (desktop) desktop.classList.add('shown');
@@ -915,6 +1064,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.CezarOS = {
         openWindow: openWindowById,
         closeWindow: (id) => closeWindowEl(document.getElementById(id)),
+        clampWindows: clampAllOpenWindows,
         setLanguage: applyLanguage,
         openFolder,
         openLightbox,
