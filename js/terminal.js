@@ -57,7 +57,7 @@
                 break;
 
             case 'about':
-                result = 'Systems Engineering student focused on full-stack web apps, ML pipelines, embedded ESP32 systems, and game architecture.';
+                result = 'Systems Engineering student at UPB ACS focused on full-stack web apps, interpretable ML, embedded ESP32 systems, Chrome AI tooling, and game architecture.';
                 break;
 
             case 'education':
@@ -70,8 +70,8 @@
             case 'skills':
                 result = [
                     'Advanced:     C, C++, AI Prompt Engineering & System Design',
-                    'Intermediate: Python, JavaScript, HTML/CSS, Luau & Rojo, Embedded C/C++ (ESP32), Linux/Bash, Git, SQL, MATLAB',
-                    'Basic:        Java (Spring Boot), Blender 3D, Azure VM, REST APIs, Hardware Soldering'
+                    'Intermediate: Python (scikit-learn), JavaScript (MV3, Leaflet), Java (Spring Boot), HTML/CSS, Luau & Rojo, Embedded C/C++ (ESP32), SQL (PostgreSQL/SQLite), Docker, Linux/Bash, Git, MATLAB',
+                    'Basic:        Blender 3D, Azure VM, REST APIs, Hardware Soldering & Diagnostics, Cybersecurity Fundamentals'
                 ].join('\n');
                 break;
 

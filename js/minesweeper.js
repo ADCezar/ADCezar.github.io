@@ -262,10 +262,13 @@
         }
         if (els.flagModeBtn) {
             els.flagModeBtn.classList.toggle('active', state.flagMode);
+            els.flagModeBtn.setAttribute('aria-pressed', String(state.flagMode));
         }
         if (els.diffBtns) {
             els.diffBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.diff === state.difficulty);
+                const isActive = btn.dataset.diff === state.difficulty;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
             });
         }
     }

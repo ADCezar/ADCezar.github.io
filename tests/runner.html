@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Cezar-OS Portfolio — Automated Test Runner</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23020502' stroke='%2311cd2f' stroke-width='2'/%3E%3Cpath d='M8 11l6 5-6 5M16 21h8' stroke='%2311cd2f' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         body {
             font-family: 'Courier New', Courier, monospace;
@@ -88,8 +89,12 @@
                 // 1. Initial state
                 const monitor = doc.querySelector('.monitor');
                 const startupMsg = doc.getElementById('startupMessage');
+                const standbyScreen = doc.getElementById('standbyScreen');
+                const standbyBootBtn = doc.getElementById('standbyBootBtn');
                 assert(!monitor.classList.contains('on'), '1. Initial state: monitor is OFF');
                 assert(!startupMsg.classList.contains('is-hidden'), '1. Initial state: startup prompt is visible');
+                assert(!!standbyScreen && !standbyScreen.classList.contains('is-hidden'), '11. Standby screen is visible when monitor is OFF');
+                assert(!!standbyBootBtn, '11. Standby boot CTA button exists');
 
                 // 2. Power button turns monitor on and shows desktop
                 const powerBtn = doc.querySelector('.unitate .power-button');
@@ -99,6 +104,7 @@
                 assert(monitor.classList.contains('on'), '2. Power ON: monitor turns ON');
                 assert(desktop.classList.contains('shown'), '2. Power ON: desktop is shown after boot');
                 assert(startupMsg.classList.contains('is-hidden'), '2. Power ON: startup prompt hides');
+                assert(standbyScreen.classList.contains('is-hidden'), '11. Standby screen hides when monitor turns ON');
 
                 // 3. Opening, closing & z-index stacking
                 win.CezarOS.openWindow('projectsWindow');
@@ -223,6 +229,22 @@
                 assert(Math.abs(sdCenterX - scCenterX) <= 3, `9. Shutdown message is horizontally centered (diff=${Math.abs(sdCenterX - scCenterX).toFixed(2)}px)`);
                 await sleep(90);
                 assert(!monitor.classList.contains('on'), '9. Monitor powers OFF cleanly after shutdown');
+                // 10. Updated portfolio catalog, preload="none" audio, & filter counts
+                assert((win.PORTFOLIO_PROJECTS || []).length === 9, '10. Portfolio catalog contains 9 projects');
+                assert((win.PORTFOLIO_PROJECTS || []).filter(p => p.published).length === 8, '10. 8 projects are published with real repo links');
+                assert((win.PORTFOLIO_PROJECTS || []).filter(p => Boolean(p.demoUrl)).length === 5, '10. 5 projects include Live Demo links');
+                const allPill = doc.querySelector('.filter-pill[data-category="all"]');
+                assert(!!allPill && allPill.textContent === 'All (9)', '10. Filter pill shows dynamic count "All (9)"');
+                assert(fanSound.getAttribute('preload') === 'none', '10. fanSound uses preload="none" to prevent aborted requests');
+
+                // 11. Landmarks, form accessibility & lightbox empty-src guard
+                assert(!!doc.querySelector('main.page-shell'), '11. Document has a <main> landmark');
+                assert(!!doc.querySelector('h1'), '11. Document has a top-level <h1> heading');
+                assert(doc.getElementById('nume')?.getAttribute('autocomplete') === 'name', '11. Contact name input declares autocomplete="name"');
+                assert(doc.getElementById('email')?.getAttribute('autocomplete') === 'email', '11. Contact email input declares autocomplete="email"');
+                assert(doc.getElementById('companie')?.getAttribute('autocomplete') === 'organization', '11. Contact company input declares autocomplete="organization"');
+                assert(!!doc.getElementById('terminalInput')?.getAttribute('aria-label'), '11. Terminal input has an accessible aria-label');
+                assert(!doc.getElementById('lightboxImage')?.hasAttribute('src'), '11. Closed lightbox image has no src attribute');
             } catch (err) {
                 assert(false, `Unexpected test runner error: ${err.message}`);
             }

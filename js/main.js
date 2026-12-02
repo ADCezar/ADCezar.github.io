@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const taskbarWindows = document.getElementById('taskbarWindows');
     const osClock = document.getElementById('osClock');
     const startupMessage = document.getElementById('startupMessage');
+    const standbyScreen = document.getElementById('standbyScreen');
+    const standbyBootBtn = document.getElementById('standbyBootBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     const crtBtn = document.getElementById('crtBtn');
     const crtScanlines = document.getElementById('crtScanlines');
@@ -140,6 +142,12 @@ document.addEventListener('DOMContentLoaded', () => {
         cursor.className = 'cursor';
         startupMessage.appendChild(textNode);
         startupMessage.appendChild(cursor);
+
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+            textNode.textContent = msg;
+            return;
+        }
 
         let idx = 0;
         const speed = fastBoot ? 1 : 45;
@@ -299,6 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isPowerOn) {
             if (startupMessage) startupMessage.classList.add('is-hidden');
+            if (standbyScreen) standbyScreen.classList.add('is-hidden');
             if (shutdownText) shutdownText.style.display = 'none';
             renderBootLines();
             if (bootText) bootText.style.display = 'block';
@@ -319,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isTransitioning = false;
             }, BOOT_MS);
         } else {
+            if (standbyScreen) standbyScreen.classList.add('is-hidden');
             if (bootText) bootText.style.display = 'none';
             if (bootTitle) bootTitle.classList.remove('glitch');
             if (desktop) desktop.classList.remove('shown');
@@ -354,6 +364,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!isPowerOn && startupMessage) {
                     startupMessage.classList.remove('is-hidden');
                 }
+                if (!isPowerOn && standbyScreen) {
+                    standbyScreen.classList.remove('is-hidden');
+                }
                 powerButtons.forEach(btn => { btn.disabled = false; });
                 isTransitioning = false;
             }, SHUTDOWN_MS);
@@ -361,6 +374,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     powerButtons.forEach(btn => btn.addEventListener('click', handlePowerButtonClick));
+    if (standbyBootBtn) {
+        standbyBootBtn.addEventListener('click', () => {
+            if (!isPowerOn) handlePowerButtonClick();
+        });
+    }
 
     // Fullscreen
     if (fullscreenBtn && monitor) {
@@ -379,16 +397,19 @@ document.addEventListener('DOMContentLoaded', () => {
             playClickSound();
             const off = crtScanlines.classList.toggle('off');
             crtBtn.classList.toggle('active', !off);
+            crtBtn.setAttribute('aria-pressed', String(!off));
         });
     }
 
     // Volume
     if (volumeBtn && fanSound) {
-        volumeBtn.addEventListener('click', () => {
+        const toggleMute = () => {
             playClickSound();
             volumeBtn.classList.toggle('sound-mute');
             fanSound.muted = !fanSound.muted;
-        });
+            volumeBtn.setAttribute('aria-pressed', String(fanSound.muted));
+        };
+        volumeBtn.addEventListener('click', toggleMute);
     }
 
     if (volumeSlider && fanSound && clickSound) {
@@ -398,24 +419,27 @@ document.addEventListener('DOMContentLoaded', () => {
             clickSound.volume = globalVolume;
             if (fanSound.muted) {
                 fanSound.muted = false;
-                if (volumeBtn) volumeBtn.classList.remove('sound-mute');
+                if (volumeBtn) {
+                    volumeBtn.classList.remove('sound-mute');
+                    volumeBtn.setAttribute('aria-pressed', 'false');
+                }
             }
         });
     }
 
-    // Desktop Icons via semantic data-window attribute
+    // Desktop Icons & HUD launchers via semantic data-window / data-open-window
     document.querySelectorAll('.icon[data-window]').forEach(icon => {
         const winId = icon.dataset.window;
         icon.addEventListener('click', () => {
             playClickSound();
             openWindowById(winId);
         });
-        icon.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter' || ev.key === ' ') {
-                ev.preventDefault();
-                playClickSound();
-                openWindowById(winId);
-            }
+    });
+
+    document.querySelectorAll('[data-open-window]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            playClickSound();
+            openWindowById(btn.dataset.openWindow);
         });
     });
 
@@ -436,13 +460,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProjectFilters() {
         if (!projectFilters) return;
         const labels = t().filters;
+        const allItems = window.PORTFOLIO_PROJECTS || [];
         projectFilters.innerHTML = '';
         Object.keys(labels).forEach(cat => {
+            const count = cat === 'all'
+                ? allItems.length
+                : allItems.filter(p => p.category === cat).length;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'filter-pill' + (currentCategory === cat ? ' active' : '');
             btn.dataset.category = cat;
-            btn.textContent = labels[cat];
+            btn.setAttribute('aria-pressed', String(currentCategory === cat));
+            btn.textContent = `${labels[cat]} (${count})`;
             btn.addEventListener('click', () => {
                 playClickSound();
                 currentCategory = cat;
@@ -464,18 +493,19 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'project-card';
 
             const badgeText = proj.published ? dict.statusLive : dict.statusUpcoming;
+            const badgeClass = proj.published ? 'project-badge is-live' : 'project-badge is-upcoming';
             const desc = currentLang === 'ro' ? proj.descRo : proj.descEn;
             const repoLabel = proj.published ? dict.viewCode : dict.viewProfile;
 
             let linksHtml = `<a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${repoLabel} ↗</a>`;
             if (proj.demoUrl) {
-                linksHtml += `<a class="project-link" href="${proj.demoUrl}" target="_blank" rel="noopener noreferrer">${dict.liveDemo} ↗</a>`;
+                linksHtml += `<a class="project-link is-demo" href="${proj.demoUrl}" target="_blank" rel="noopener noreferrer">${dict.liveDemo} ↗</a>`;
             }
 
             card.innerHTML = `
                 <div class="project-card-head">
-                    <h3>${proj.title}</h3>
-                    <span class="project-badge">${badgeText}</span>
+                    <h2>${proj.title}</h2>
+                    <span class="${badgeClass}">${badgeText}</span>
                 </div>
                 <p class="project-desc">${desc}</p>
                 <div class="project-tags">${proj.tags.map(tag => `<span class="project-tag">${tag}</span>`).join('')}</div>
@@ -497,21 +527,20 @@ document.addEventListener('DOMContentLoaded', () => {
             if (galleryBackBtn) galleryBackBtn.style.display = 'none';
 
             folders.forEach(folder => {
-                const div = document.createElement('div');
-                div.className = 'folder-card';
-                div.setAttribute('role', 'button');
-                div.setAttribute('tabindex', '0');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'folder-card';
                 const fname = currentLang === 'ro' ? folder.nameRo : folder.nameEn;
-                div.innerHTML = `
-                    <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>
-                    <p>${fname}</p>
-                    <div class="folder-count">${folder.photos.length} ${dict.folderPhotosLabel}</div>
+                btn.innerHTML = `
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>
+                    <span class="folder-name">${fname}</span>
+                    <span class="folder-count">${folder.photos.length} ${dict.folderPhotosLabel}</span>
                 `;
-                div.addEventListener('click', () => {
+                btn.addEventListener('click', () => {
                     playClickSound();
                     openFolder(folder.id);
                 });
-                photoGrid.appendChild(div);
+                photoGrid.appendChild(btn);
             });
             return;
         }
@@ -528,17 +557,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         folder.photos.forEach((photo, idx) => {
             const title = currentLang === 'ro' ? photo.titleRo : photo.titleEn;
-            const div = document.createElement('div');
-            div.className = 'photo-icon';
-            div.innerHTML = `
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'photo-icon';
+            btn.innerHTML = `
                 <img src="${photo.src}" alt="${title}" loading="lazy">
-                <p>${title}</p>
+                <span class="photo-title">${title}</span>
             `;
-            div.addEventListener('click', () => {
+            btn.addEventListener('click', () => {
                 playClickSound();
                 openLightbox(idx);
             });
-            photoGrid.appendChild(div);
+            photoGrid.appendChild(btn);
         });
     }
 
@@ -575,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeLightbox() {
         if (!lightbox) return;
         lightbox.style.display = 'none';
-        if (lightboxImage) lightboxImage.src = '';
+        if (lightboxImage) lightboxImage.removeAttribute('src');
     }
 
     function showPrevPhoto() {
@@ -827,6 +857,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     applyLanguage('en');
+
+    const DEEP_LINK_WINDOWS = {
+        projects: 'projectsWindow',
+        cv: 'cvWindow',
+        resume: 'cvWindow',
+        terminal: 'terminalWindow',
+        minesweeper: 'minesweeperWindow',
+        gallery: 'photosWindow',
+        photos: 'photosWindow',
+        contact: 'formWindow',
+        map: 'mapWindow',
+        location: 'mapWindow'
+    };
+
+    function resolveDeepLinkWindow() {
+        const hashKey = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        const queryKey = String(new URLSearchParams(window.location.search).get('open') || '').trim().toLowerCase();
+        return DEEP_LINK_WINDOWS[hashKey] || DEEP_LINK_WINDOWS[queryKey] || null;
+    }
+
+    function instantBootToWindow(winId) {
+        if (!winId) return;
+        isPowerOn = true;
+        isTransitioning = false;
+        powerButtons.forEach(btn => {
+            btn.disabled = false;
+            btn.classList.add('pressed');
+            btn.setAttribute('aria-pressed', 'true');
+        });
+        if (powerLed) powerLed.classList.add('active');
+        if (monitor) monitor.classList.add('on');
+        if (startupMessage) startupMessage.classList.add('is-hidden');
+        if (standbyScreen) standbyScreen.classList.add('is-hidden');
+        if (bootText) bootText.style.display = 'none';
+        if (shutdownText) shutdownText.style.display = 'none';
+        if (desktop) desktop.classList.add('shown');
+        if (osTaskbar) osTaskbar.classList.add('shown');
+        openWindowById(winId);
+    }
+
+    const initialDeepLink = resolveDeepLinkWindow();
+    if (initialDeepLink) {
+        instantBootToWindow(initialDeepLink);
+    }
+
+    window.addEventListener('hashchange', () => {
+        const targetWin = resolveDeepLinkWindow();
+        if (!targetWin) return;
+        if (!isPowerOn) {
+            instantBootToWindow(targetWin);
+        } else {
+            openWindowById(targetWin);
+        }
+    });
 
     window.CezarOS = {
         openWindow: openWindowById,

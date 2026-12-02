@@ -3,6 +3,15 @@ window.PORTFOLIO_CV_PDF_URL = '';
 window.PORTFOLIO_I18N = {
     en: {
         startupPrompt: 'Power on the PC to boot Cezar-OS...',
+        standbyStatus: 'STANDBY // SIGNAL READY',
+        standbyRole: 'Systems Engineering @ UPB ACS · Full-Stack · AI/ML · Embedded ESP32',
+        standbyBootBtn: '⏻ Power On Cezar-OS',
+        standbyQuickLabel: 'Quick open:',
+        hudRole: 'UPB ACS · Systems Engineering',
+        hudStats: '9 Projects · 5 Live Demos · EN/RO',
+        hudHint: 'Tip: Drag windows by title bar · Press Esc to close',
+        hudOpenProjects: 'Explore Projects →',
+        hudOpenCv: 'View CV',
         bootTitle: 'Booting Cezar-OS',
         shutdownTitle: 'Shutting down',
         bootLines: [
@@ -81,6 +90,15 @@ window.PORTFOLIO_I18N = {
     },
     ro: {
         startupPrompt: 'Apasă butonul Power pentru a porni Cezar-OS...',
+        standbyStatus: 'STANDBY // SEMNAL PREGĂTIT',
+        standbyRole: 'Ingineria Sistemelor @ UPB ACS · Full-Stack · AI/ML · Embedded ESP32',
+        standbyBootBtn: '⏻ Pornește Cezar-OS',
+        standbyQuickLabel: 'Acces rapid:',
+        hudRole: 'UPB ACS · Ingineria Sistemelor',
+        hudStats: '9 Proiecte · 5 Demo-uri Live · EN/RO',
+        hudHint: 'Sfat: Trage ferestrele de bară · Esc pentru închidere',
+        hudOpenProjects: 'Vezi Proiecte →',
+        hudOpenCv: 'Vezi CV',
         bootTitle: 'Se pornește Cezar-OS',
         shutdownTitle: 'Se închide sistemul',
         bootLines: [
@@ -161,21 +179,76 @@ window.PORTFOLIO_I18N = {
 
 window.PORTFOLIO_PROJECTS = [
     {
+        id: 'lookie',
+        category: 'aiml',
+        published: true,
+        title: 'Lookie — Chrome MV3 AI Assistant',
+        descEn: 'Minimalist Chrome Manifest V3 side-panel assistant in isolated Shadow DOM with multi-provider BYOK SSE streaming (Gemini, OpenAI, Claude, Ollama, OpenRouter, Groq), Live Page Context, Preview/Apply/Undo DOM Actions, native MathML LaTeX, and Web IDE bridge.',
+        descRo: 'Extensie Chrome Manifest V3 cu side-chat izolat în Shadow DOM, streaming SSE multi-provider BYOK (7 provideri), Live Page Context, acțiuni DOM cu Preview/Apply/Undo, randare LaTeX în MathML nativ și punte sigură pentru editoare Web IDE.',
+        tags: ['JavaScript', 'Chrome MV3', 'Multi-LLM', 'MathML'],
+        repoUrl: 'https://github.com/ADCezar/Lookie',
+        demoUrl: ''
+    },
+    {
         id: 'forest-explorer',
         category: 'fullstack',
         published: true,
-        title: 'Forest Explorer (2026)',
-        descEn: 'Data-intensive geospatial web application for monitoring forest exploitation and identifying high-risk deforestation zones.',
-        descRo: 'Aplicație web geospațială pentru monitorizarea exploatării forestiere și identificarea zonelor cu risc ridicat de defrișare.',
-        tags: ['JavaScript', 'Geospatial', 'GitHub Pages'],
+        title: 'Forest-Explorer v2.1',
+        descEn: 'Zero-build geospatial intelligence dashboard that decodes live Hansen UMD v1.13 (2001–2025) 30m canopy loss PNG tiles directly in browser Canvas, with a click-anywhere pixel-year inspector, 5-point Open-Meteo DEM erosion scoring, and Sentinel-2 L2A / SUMAL 2.0 links.',
+        descRo: 'Platformă geospațială fără build care decodează tile-uri live Hansen UMD v1.13 (2001–2025) la 30 m direct în Canvas, cu inspector de pixel la click, scor de eroziune din 5 puncte DEM Open-Meteo și linkuri către Sentinel-2 L2A / SUMAL 2.0.',
+        tags: ['ES Modules', 'Leaflet', 'Canvas', 'Open-Meteo'],
         repoUrl: 'https://github.com/ADCezar/Forest-Explorer',
         demoUrl: 'https://adcezar.github.io/Forest-Explorer/'
+    },
+    {
+        id: 'smart-factory-ml',
+        category: 'aiml',
+        published: true,
+        title: 'Smart Factory Quality Control (ML)',
+        descEn: 'Leakage-free scikit-learn industrial defect pipeline benchmarking 9 models; a 36-parameter interpretable Spline-GAM reaches 96.15% 5-Fold CV accuracy (0.9935 OOF ROC-AUC), paired with a zero-backend browser telemetry simulator.',
+        descRo: 'Pipeline ML scikit-learn fără data leakage cu benchmark pe 9 modele; un Spline-GAM interpretabil de 36 de parametri atinge 96,15% acuratețe 5-Fold CV (0,9935 OOF ROC-AUC), alături de un simulator interactiv în browser.',
+        tags: ['Python', 'scikit-learn', 'Spline-GAM', 'Web Sim'],
+        repoUrl: 'https://github.com/ADCezar/Smart-Factory-Quality-Control',
+        demoUrl: 'https://adcezar.github.io/Smart-Factory-Quality-Control/'
+    },
+    {
+        id: 'iot-smart-door',
+        category: 'iot',
+        published: true,
+        title: 'ESP32 Smart Access Control',
+        descEn: 'Co-developed non-blocking ESP32 mechatronic smart door with dual SG90 servos, closed-loop LM393 Reed deadbolt confirmation, HC-SR04 < 5 cm ultrasonic E-Stop, soldered 5.1V bus-bars, Blynk IoT alerts, Wokwi schematic, and live browser Digital Twin.',
+        descRo: 'Ușă inteligentă mecatronică co-dezvoltată pe ESP32 cu 2 servo-uri SG90, confirmare magnetică Reed LM393 în buclă închisă, oprire de urgență HC-SR04 (< 5 cm), șine de alimentare cositorite, Blynk IoT și gemene digital în browser.',
+        tags: ['ESP32', 'Embedded C++', 'Blynk IoT', 'Digital Twin'],
+        repoUrl: 'https://github.com/ADCezar/ESP32-Smart-Access-Control',
+        demoUrl: 'https://adcezar.github.io/ESP32-Smart-Access-Control/'
+    },
+    {
+        id: 'socialgraph-osint',
+        category: 'fullstack',
+        published: true,
+        title: 'SocialGraph Discovery Engine',
+        descEn: 'Multi-platform OSINT graph discovery and relationship-audit workbench built on official APIs and user exports, featuring a 1–8 worker SQLite WAL BFS frontier, credential cooldowns, weighted scoring, Docker, and live client-side demo.',
+        descRo: 'Workbench OSINT multi-platformă pe API-uri oficiale și exporturi ale utilizatorului: crawler BFS cu 1–8 workeri pe coadă SQLite WAL, rotație de credențiale, scorer ponderat, Docker și demo static interactiv.',
+        tags: ['Python', 'SQLite WAL', 'Docker', 'OSINT'],
+        repoUrl: 'https://github.com/ADCezar/SocialGraph-Discovery-Engine',
+        demoUrl: 'https://adcezar.github.io/SocialGraph-Discovery-Engine/'
+    },
+    {
+        id: 'workforce-compliance',
+        category: 'fullstack',
+        published: true,
+        title: 'Workforce Compliance Tracker',
+        descEn: 'Universal HR & occupational scheduling workbench with positional duplicate-header auto-mapping, Romanian CNP validation & non-destructive merge, bi-monthly campaigns, multi-recipient .eml drafts with embedded .xlsx attachments, 15-step SQLite undo, and live demo.',
+        descRo: 'Aplicație de gestiune HR și medicină a muncii cu auto-mapare a antetelor duplicate, validare și merge non-distructiv pe CNP, cicluri bilunare, draft-uri .eml multi-destinatar cu .xlsx atașat automat, undo pe 15 pași și demo live bilingv.',
+        tags: ['Python', 'SQLite WAL', 'OpenPyXL', 'Docker'],
+        repoUrl: 'https://github.com/ADCezar/Workforce-Compliance-Tracker',
+        demoUrl: 'https://adcezar.github.io/Workforce-Compliance-Tracker/'
     },
     {
         id: 'commute-openhack',
         category: 'aiml',
         published: true,
-        title: 'Carpooling App — OpenHack 2025',
+        title: 'Commute — OpenHack 2025',
         descEn: 'Collaborative hackathon prototype matching commuting drivers and passengers on similar routes, assisted by a Gemini chatbot.',
         descRo: 'Prototip de hackathon care conectează șoferi și pasageri pe rute similare, cu asistent AI bazat pe Gemini.',
         tags: ['Dart / Flutter', 'Gemini AI', 'Hackathon'],
@@ -198,53 +271,9 @@ window.PORTFOLIO_PROJECTS = [
         category: 'fullstack',
         published: false,
         title: 'FitnessManager (Java + PostgreSQL)',
-        descEn: 'Full-stack Spring Boot 4 gym management platform using manual JDBC/SQL (13 tables), dynamic DB-backed RBAC, OpenPDF reports, Mailpit, and Docker.',
-        descRo: 'Platformă full-stack Spring Boot 4 + PostgreSQL 17 pentru săli de fitness: SQL nativ (13 tabele), RBAC dinamic, export OpenPDF, Mailpit și Docker.',
+        descEn: 'Full-stack Spring Boot 4 / Java 25 gym management platform using hand-written JDBC/SQL across 15 PostgreSQL 17 tables (13 core + 2 join), dynamic DB-backed RBAC, OpenPDF reports, Mailpit, and Docker.',
+        descRo: 'Platformă full-stack Spring Boot 4 / Java 25 + PostgreSQL 17 pentru săli de fitness: SQL nativ scris manual peste 15 tabele (13 principale + 2 de legătură), RBAC dinamic, export OpenPDF, Mailpit și Docker.',
         tags: ['Java 25', 'Spring Boot', 'PostgreSQL', 'Docker'],
-        repoUrl: 'https://github.com/ADCezar',
-        demoUrl: ''
-    },
-    {
-        id: 'smart-factory-ml',
-        category: 'aiml',
-        published: false,
-        title: 'Smart Factory Quality Control (ML)',
-        descEn: 'Leakage-free scikit-learn pipeline featuring EDA, permutation importance, 9-model stratified CV benchmark, and Spline/Polynomial feature engineering (>93% CV accuracy).',
-        descRo: 'Pipeline ML scikit-learn fără data leakage cu EDA, permutation importance, benchmark pe 9 modele și SplineTransformer (>93% acuratețe CV).',
-        tags: ['Python', 'scikit-learn', 'Pandas', 'ML'],
-        repoUrl: 'https://github.com/ADCezar',
-        demoUrl: ''
-    },
-    {
-        id: 'iot-smart-door',
-        category: 'iot',
-        published: false,
-        title: 'IoT Smart Access Control (ESP32)',
-        descEn: 'Mechatronic smart door co-developed on ESP32 with dual SG90 servos, soldered power bus-bars, magnetic Reed lock confirmation, HC-SR04 obstacle stop, and Blynk IoT.',
-        descRo: 'Ușă inteligentă mecatronică pe ESP32 cu 2 servo-uri SG90, bară de alimentare cositorită, senzor magnetic Reed, ultrasonic HC-SR04 și Blynk IoT.',
-        tags: ['ESP32', 'Embedded C++', 'Blynk IoT', 'Hardware'],
-        repoUrl: 'https://github.com/ADCezar',
-        demoUrl: ''
-    },
-    {
-        id: 'ai-browser-companion',
-        category: 'aiml',
-        published: false,
-        title: 'AI Web & Code Companion (MV3)',
-        descEn: 'Chrome Manifest V3 extension with isolated Shadow DOM side chat, SSE streaming to Gemini REST API, Vision screen snipping, and Ace/Monaco/CodeMirror bridge.',
-        descRo: 'Extensie Chrome Manifest V3 cu Side Chat în Shadow DOM, streaming SSE către Gemini REST API, Vision Snip și integrare Ace/Monaco/CodeMirror.',
-        tags: ['JavaScript', 'Chrome MV3', 'Gemini API'],
-        repoUrl: 'https://github.com/ADCezar',
-        demoUrl: ''
-    },
-    {
-        id: 'employee-checkup-flask',
-        category: 'fullstack',
-        published: false,
-        title: 'Employee Medical Check-up Manager',
-        descEn: 'Python Flask + SQLite + Pandas web app that parses unstructured Excel rosters, tracks check-up expirations, and dispatches automated SMTP reminders.',
-        descRo: 'Aplicație web Flask + SQLite + Pandas care parsează tabele Excel neuniforme, urmărește expirările controalelor și trimite alerte SMTP.',
-        tags: ['Python', 'Flask', 'SQLite', 'Pandas'],
         repoUrl: 'https://github.com/ADCezar',
         demoUrl: ''
     }
