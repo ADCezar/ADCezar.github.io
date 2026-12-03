@@ -415,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (header) {
                 header.addEventListener('mousedown', (ev) => {
-                    if (ev.target.closest('.close-btn')) return;
+                    if (ev.target.closest('.close-btn, .minimize-btn')) return;
                     if (!desktop || isCompactViewport()) return;
                     mode = 'drag';
                     document.body.classList.add('is-window-interacting');
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 header.addEventListener('dblclick', (ev) => {
-                    if (ev.target.closest('.close-btn')) return;
+                    if (ev.target.closest('.close-btn, .minimize-btn')) return;
                     if (isCompactViewport()) return;
                     playClickSound();
                     resetWindowGeometry(win);
@@ -738,12 +738,20 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', playClickSound);
     });
 
-    // Window Close buttons
+    // Window Close & Minimize buttons
     document.querySelectorAll('.form-window > .form-header .close-btn').forEach(btn => {
         btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
             playClickSound();
             closeWindowEl(btn.closest('.form-window'));
+        });
+    });
+
+    document.querySelectorAll('.form-window > .form-header .minimize-btn').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            playClickSound();
+            minimizeWindowEl(btn.closest('.form-window'));
         });
     });
 
@@ -1054,6 +1062,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-i18n-win]').forEach(el => {
             const k = el.dataset.i18nWin;
             if (dict.windows[k]) el.textContent = dict.windows[k];
+        });
+
+        document.querySelectorAll('.form-window > .form-header .minimize-btn').forEach(btn => {
+            if (dict.minimizeWindowLabel) btn.title = dict.minimizeWindowLabel;
         });
 
         // Generic data-i18n

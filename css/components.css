@@ -438,6 +438,7 @@
     .taskbar-win-btn,
     .taskbar-win-close,
     .tray-btn,
+    .minimize-btn,
     .close-btn,
     .power-button,
     .fullscreen-btn,
@@ -674,22 +675,36 @@ body.is-window-interacting .map-frame {
     }
 }
 
+.win-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.minimize-btn,
 .close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: transparent;
     border: 1px solid #11cd2f;
     color: #11cd2f;
     border-radius: 4px;
-    padding: 4px 8px;
-    min-width: 26px;
-    min-height: 26px;
+    padding: 0;
+    width: 28px;
+    height: 26px;
+    font-family: inherit;
     font-size: 13px;
     line-height: 1;
     margin: 0;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
+.minimize-btn:hover,
 .close-btn:hover {
     background: #11cd2f;
-    color: black;
+    color: #020502;
 }
 
 /* Contact Form & Controls */

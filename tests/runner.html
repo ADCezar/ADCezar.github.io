@@ -223,9 +223,13 @@
                 assert(projWin.style.display === 'none' && doc.querySelector('#taskbarWindows .taskbar-win-item.minimized'), '6c. Clicking active taskbar tab minimizes window while keeping taskbar entry');
                 doc.querySelector('#taskbarWindows .taskbar-win-btn').click();
                 assert(projWin.style.display === 'flex' && Math.abs(projWin.getBoundingClientRect().width - draggedRect.width) <= 2, '6c. Clicking minimized taskbar tab restores window and preserves resized width');
+                assert(doc.querySelectorAll('.form-window > .form-header .minimize-btn').length === 7, '6c. All 7 window headers include a dedicated minimize (–) button');
+                projWin.querySelector('.minimize-btn').click();
+                assert(projWin.style.display === 'none' && !!doc.querySelector('#taskbarWindows .taskbar-win-item.minimized'), '6c. Clicking header minimize (–) button minimizes window to taskbar');
                 doc.querySelector('#taskbarWindows .taskbar-win-btn').click();
+                assert(projWin.style.display === 'flex', '6c. Clicking taskbar tab restores window after header minimize');
                 doc.querySelector('#taskbarWindows .taskbar-win-close').click();
-                assert(projWin.style.display === 'none' && !doc.querySelector('#taskbarWindows .taskbar-win-item'), '6c. Clicking taskbar × closes minimized window cleanly');
+                assert(projWin.style.display === 'none' && !doc.querySelector('#taskbarWindows .taskbar-win-item'), '6c. Clicking taskbar × closes restored window cleanly');
 
                 // 7. Terminal commands
                 win.CezarOS.openWindow('terminalWindow');
