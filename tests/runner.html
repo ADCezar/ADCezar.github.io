@@ -88,11 +88,10 @@
             try {
                 // 1. Initial state
                 const monitor = doc.querySelector('.monitor');
-                const startupMsg = doc.getElementById('startupMessage');
                 const standbyScreen = doc.getElementById('standbyScreen');
                 const standbyBootBtn = doc.getElementById('standbyBootBtn');
                 assert(!monitor.classList.contains('on'), '1. Initial state: monitor is OFF');
-                assert(!startupMsg.classList.contains('is-hidden'), '1. Initial state: startup prompt is visible');
+                assert(!doc.getElementById('startupMessage'), '1. Initial state: legacy startup bar removed');
                 assert(!!standbyScreen && !standbyScreen.classList.contains('is-hidden'), '11. Standby screen is visible when monitor is OFF');
                 assert(!!standbyBootBtn, '11. Standby boot CTA button exists');
 
@@ -103,7 +102,6 @@
                 const desktop = doc.getElementById('desktop');
                 assert(monitor.classList.contains('on'), '2. Power ON: monitor turns ON');
                 assert(desktop.classList.contains('shown'), '2. Power ON: desktop is shown after boot');
-                assert(startupMsg.classList.contains('is-hidden'), '2. Power ON: startup prompt hides');
                 assert(standbyScreen.classList.contains('is-hidden'), '11. Standby screen hides when monitor turns ON');
 
                 // 3. Opening, closing & z-index stacking
@@ -198,6 +196,36 @@
                 assert(!!taskbarCloseBtn, '6b. Taskbar renders direct close (×) button for open window');
                 taskbarCloseBtn.click();
                 assert(msWin.style.display === 'none', '6b. Clicking taskbar × button closes Minesweeper cleanly');
+
+                // 6c. 8-direction resize, min/max clamping, mouse resize & taskbar minimize/restore
+                win.CezarOS.openWindow('projectsWindow');
+                assert(projWin.querySelectorAll('.win-resize-handle').length === 8, '6c. Window has 8 directional resize handles');
+
+                win.CezarOS.resizeWindow('projectsWindow', 100, 80);
+                const minRect = projWin.getBoundingClientRect();
+                assert(minRect.width >= 340 && minRect.height >= 260, '6c. Resizing below minimum clamps to >= 340x260');
+
+                win.CezarOS.resizeWindow('projectsWindow', 5000, 5000);
+                const maxRect = projWin.getBoundingClientRect();
+                const dRect = desktop.getBoundingClientRect();
+                assert(maxRect.width <= dRect.width && maxRect.bottom <= dRect.bottom - 30, '6c. Resizing above monitor clamps inside desktop above taskbar');
+
+                const seHandle = projWin.querySelector('.win-resize-handle[data-resize="se"]');
+                const hRect = seHandle.getBoundingClientRect();
+                seHandle.dispatchEvent(new win.MouseEvent('mousedown', { clientX: hRect.left + 4, clientY: hRect.top + 4, bubbles: true }));
+                win.dispatchEvent(new win.MouseEvent('mousemove', { clientX: hRect.left - 80, clientY: hRect.top - 60, bubbles: true }));
+                win.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true }));
+                const draggedRect = projWin.getBoundingClientRect();
+                assert(draggedRect.width < maxRect.width && draggedRect.height < maxRect.height, '6c. Mouse drag on SE handle resizes window cleanly');
+
+                const projTabBtn = doc.querySelector('#taskbarWindows .taskbar-win-btn');
+                projTabBtn.click();
+                assert(projWin.style.display === 'none' && doc.querySelector('#taskbarWindows .taskbar-win-item.minimized'), '6c. Clicking active taskbar tab minimizes window while keeping taskbar entry');
+                doc.querySelector('#taskbarWindows .taskbar-win-btn').click();
+                assert(projWin.style.display === 'flex' && Math.abs(projWin.getBoundingClientRect().width - draggedRect.width) <= 2, '6c. Clicking minimized taskbar tab restores window and preserves resized width');
+                doc.querySelector('#taskbarWindows .taskbar-win-btn').click();
+                doc.querySelector('#taskbarWindows .taskbar-win-close').click();
+                assert(projWin.style.display === 'none' && !doc.querySelector('#taskbarWindows .taskbar-win-item'), '6c. Clicking taskbar × closes minimized window cleanly');
 
                 // 7. Terminal commands
                 win.CezarOS.openWindow('terminalWindow');

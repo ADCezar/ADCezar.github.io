@@ -2,14 +2,15 @@ window.PORTFOLIO_CV_PDF_URL = '';
 
 window.PORTFOLIO_I18N = {
     en: {
-        startupPrompt: 'Power on the PC to boot Cezar-OS...',
         standbyStatus: 'STANDBY',
         standbyRole: 'UPB ACS · Systems Engineering',
         standbyBootBtn: '⏻ Power On',
         closeWindowLabel: 'Close',
+        minimizeWindowLabel: 'Minimize',
+        restoreWindowLabel: 'Restore',
         hudRole: 'UPB ACS · Systems Engineering',
         hudStats: '9 Projects · 5 Live Demos · EN/RO',
-        hudHint: 'Tip: Drag windows by title bar · Press Esc to close',
+        hudHint: 'Tip: Drag or resize windows · Double-click title to reset · Esc to close',
         hudOpenProjects: 'Explore Projects →',
         hudOpenCv: 'View CV',
         bootTitle: 'Booting Cezar-OS',
@@ -89,14 +90,15 @@ window.PORTFOLIO_I18N = {
         termPlaceholder: "Type a command (try 'help' or 'neofetch')..."
     },
     ro: {
-        startupPrompt: 'Apasă butonul Power pentru a porni Cezar-OS...',
         standbyStatus: 'STANDBY',
         standbyRole: 'UPB ACS · Ingineria Sistemelor',
         standbyBootBtn: '⏻ Pornește',
         closeWindowLabel: 'Închide',
+        minimizeWindowLabel: 'Minimizează',
+        restoreWindowLabel: 'Restaurează',
         hudRole: 'UPB ACS · Ingineria Sistemelor',
         hudStats: '9 Proiecte · 5 Demo-uri Live · EN/RO',
-        hudHint: 'Sfat: Trage ferestrele de bară · Esc pentru închidere',
+        hudHint: 'Sfat: Mută sau redimensionează ferestrele · Dublu-click pe bară pt. reset · Esc închide',
         hudOpenProjects: 'Vezi Proiecte →',
         hudOpenCv: 'Vezi CV',
         bootTitle: 'Se pornește Cezar-OS',

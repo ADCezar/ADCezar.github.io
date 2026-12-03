@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const osTaskbar = document.getElementById('osTaskbar');
     const taskbarWindows = document.getElementById('taskbarWindows');
     const osClock = document.getElementById('osClock');
-    const startupMessage = document.getElementById('startupMessage');
     const standbyScreen = document.getElementById('standbyScreen');
     const standbyBootBtn = document.getElementById('standbyBootBtn');
     const crtWakeBeam = document.getElementById('crtWakeBeam');
@@ -65,8 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFolderId = null;
     let currentPhotoList = [];
     let currentPhotoIndex = 0;
-
-    let typingTimer = null;
+    const minimizedWindows = new Set();
 
     function t() {
         return window.PORTFOLIO_I18N[currentLang] || window.PORTFOLIO_I18N.en;
@@ -134,36 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 50);
     }
 
-    // Startup prompt typing effect
-    function startPromptTyping() {
-        if (!startupMessage) return;
-        if (typingTimer) clearTimeout(typingTimer);
-        const msg = t().startupPrompt;
-        startupMessage.innerHTML = '';
-        const textNode = document.createTextNode('');
-        const cursor = document.createElement('span');
-        cursor.className = 'cursor';
-        startupMessage.appendChild(textNode);
-        startupMessage.appendChild(cursor);
-
-        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion) {
-            textNode.textContent = msg;
-            return;
-        }
-
-        let idx = 0;
-        const speed = fastBoot ? 1 : 45;
-        function tick() {
-            if (idx < msg.length) {
-                textNode.textContent += msg.charAt(idx);
-                idx += 1;
-                typingTimer = setTimeout(tick, speed);
-            }
-        }
-        tick();
-    }
-
     // Clock
     function updateClock() {
         if (!osClock) return;
@@ -176,6 +144,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 15000);
 
     // Window Management
+    const WIN_PAD = 8;
+    const TASKBAR_H = 38;
+    const WIN_MIN_W = 340;
+    const WIN_MIN_H = 260;
+
     function isCompactViewport() {
         return window.innerWidth <= 820 || window.innerHeight <= 580;
     }
@@ -184,30 +157,71 @@ document.addEventListener('DOMContentLoaded', () => {
         return Array.from(document.querySelectorAll('.form-window'));
     }
 
+    function isWindowVisible(win) {
+        return win.style.display !== 'none' && win.style.display !== '' && !minimizedWindows.has(win.id);
+    }
+
     function getOpenWindows() {
-        return getAllWindows().filter(w => w.style.display !== 'none' && w.style.display !== '');
+        return getAllWindows().filter(isWindowVisible);
+    }
+
+    function getTaskbarWindows() {
+        return getAllWindows().filter(w => isWindowVisible(w) || minimizedWindows.has(w.id));
+    }
+
+    function getWindowSizeBounds() {
+        const pw = desktop ? desktop.clientWidth : 0;
+        const ph = desktop ? desktop.clientHeight : 0;
+        const maxW = Math.max(240, pw - WIN_PAD * 2);
+        const maxH = Math.max(200, ph - TASKBAR_H - WIN_PAD * 2);
+        return {
+            pw,
+            ph,
+            maxW,
+            maxH,
+            minW: Math.min(WIN_MIN_W, maxW),
+            minH: Math.min(WIN_MIN_H, maxH)
+        };
+    }
+
+    function resetWindowGeometry(win) {
+        if (!win) return;
+        win.style.width = '';
+        win.style.height = '';
+        win.style.left = '';
+        win.style.top = '';
     }
 
     function clampWindowPosition(win) {
-        if (!win || !desktop) return;
-        if (win.style.display === 'none' || win.style.display === '') return;
+        if (!win || !desktop || !isWindowVisible(win)) return;
 
         if (isCompactViewport()) {
-            win.style.left = '';
-            win.style.top = '';
+            resetWindowGeometry(win);
             return;
         }
 
-        if (!win.style.left && !win.style.top) return;
+        if (!win.style.left && !win.style.top && !win.style.width && !win.style.height) return;
 
-        const pw = desktop.clientWidth;
-        const ph = desktop.clientHeight;
+        const { pw, ph, minW, maxW, minH, maxH } = getWindowSizeBounds();
+        if (pw <= 0 || ph <= 0) return;
+
+        if (win.style.width) {
+            const parsedW = parseFloat(win.style.width);
+            if (!Number.isNaN(parsedW)) {
+                win.style.width = `${Math.round(Math.max(minW, Math.min(maxW, parsedW)))}px`;
+            }
+        }
+        if (win.style.height) {
+            const parsedH = parseFloat(win.style.height);
+            if (!Number.isNaN(parsedH)) {
+                win.style.height = `${Math.round(Math.max(minH, Math.min(maxH, parsedH)))}px`;
+            }
+        }
+
         const winW = win.offsetWidth;
         const winH = win.offsetHeight;
-        if (pw <= 0 || ph <= 0 || winW <= 0 || winH <= 0) return;
+        if (winW <= 0 || winH <= 0) return;
 
-        const pad = 8;
-        const taskbarH = 38;
         const desktopRect = desktop.getBoundingClientRect();
         const winRect = win.getBoundingClientRect();
 
@@ -216,10 +230,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let cy = parseFloat(win.style.top);
         if (Number.isNaN(cy)) cy = winRect.top - desktopRect.top + winH / 2;
 
-        const minCx = winW + pad * 2 <= pw ? winW / 2 + pad : pw / 2;
-        const maxCx = winW + pad * 2 <= pw ? pw - winW / 2 - pad : pw / 2;
-        const minCy = winH / 2 + pad;
-        const maxCy = Math.max(minCy, ph - taskbarH - pad - winH / 2);
+        const minCx = winW + WIN_PAD * 2 <= pw ? winW / 2 + WIN_PAD : pw / 2;
+        const maxCx = winW + WIN_PAD * 2 <= pw ? pw - winW / 2 - WIN_PAD : pw / 2;
+        const minCy = winH / 2 + WIN_PAD;
+        const maxCy = Math.max(minCy, ph - TASKBAR_H - WIN_PAD - winH / 2);
 
         const clampedCx = Math.max(minCx, Math.min(maxCx, cx));
         const clampedCy = Math.max(minCy, Math.min(maxCy, cy));
@@ -235,28 +249,35 @@ document.addEventListener('DOMContentLoaded', () => {
     function refreshTaskbar() {
         if (!taskbarWindows) return;
         taskbarWindows.innerHTML = '';
-        const openWins = getOpenWindows();
-        const highestZ = openWins.reduce((mx, w) => Math.max(mx, Number(w.style.zIndex || 500)), 0);
+        const taskbarWins = getTaskbarWindows();
+        const visibleWins = getOpenWindows();
+        const highestZ = visibleWins.reduce((mx, w) => Math.max(mx, Number(w.style.zIndex || 500)), 0);
         const dict = t();
 
-        openWins.forEach(win => {
+        taskbarWins.forEach(win => {
             const titleKey = win.id;
             const winTitle = (dict.windows && dict.windows[titleKey]) || win.id;
             const closePrefix = dict.closeWindowLabel || 'Close';
+            const minLabel = dict.minimizeWindowLabel || 'Minimize';
+            const restoreLabel = dict.restoreWindowLabel || 'Restore';
+
+            const isMinimized = minimizedWindows.has(win.id);
+            const isActive = !isMinimized && Number(win.style.zIndex || 500) === highestZ;
 
             const item = document.createElement('div');
             item.className = 'taskbar-win-item';
-            if (Number(win.style.zIndex || 500) === highestZ) {
-                item.classList.add('active');
-            }
+            if (isActive) item.classList.add('active');
+            else if (isMinimized) item.classList.add('minimized');
 
             const focusBtn = document.createElement('button');
             focusBtn.type = 'button';
             focusBtn.className = 'taskbar-win-btn';
             focusBtn.textContent = winTitle;
+            focusBtn.setAttribute('aria-pressed', String(isActive));
+            focusBtn.title = isMinimized ? `${restoreLabel} ${winTitle}` : (isActive ? `${minLabel} ${winTitle}` : winTitle);
             focusBtn.addEventListener('click', () => {
                 playClickSound();
-                bringToFront(win);
+                toggleTaskbarWindow(win);
             });
             focusBtn.addEventListener('auxclick', (ev) => {
                 if (ev.button === 1) {
@@ -291,9 +312,40 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshTaskbar();
     }
 
+    function minimizeWindowEl(win) {
+        if (!win) return;
+        minimizedWindows.add(win.id);
+        win.style.display = 'none';
+        refreshTaskbar();
+    }
+
+    function restoreWindowEl(win) {
+        if (!win) return;
+        minimizedWindows.delete(win.id);
+        win.style.display = 'flex';
+        bringToFront(win);
+        requestAnimationFrame(() => clampWindowPosition(win));
+    }
+
+    function toggleTaskbarWindow(win) {
+        if (!win) return;
+        if (minimizedWindows.has(win.id)) {
+            restoreWindowEl(win);
+            return;
+        }
+        const visibleWins = getOpenWindows();
+        const highestZ = visibleWins.reduce((mx, w) => Math.max(mx, Number(w.style.zIndex || 500)), 0);
+        if (Number(win.style.zIndex || 500) === highestZ) {
+            minimizeWindowEl(win);
+        } else {
+            bringToFront(win);
+        }
+    }
+
     function openWindowById(winId) {
         const win = document.getElementById(winId);
         if (!win) return;
+        minimizedWindows.delete(winId);
         win.style.display = 'flex';
         bringToFront(win);
         requestAnimationFrame(() => clampWindowPosition(win));
@@ -306,64 +358,162 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function resizeWindow(winId, width, height) {
+        const win = document.getElementById(winId);
+        if (!win || !desktop || isCompactViewport()) return;
+        if (typeof width === 'number' && !Number.isNaN(width)) {
+            win.style.width = `${Math.round(width)}px`;
+        }
+        if (typeof height === 'number' && !Number.isNaN(height)) {
+            win.style.height = `${Math.round(height)}px`;
+        }
+        clampWindowPosition(win);
+    }
+
     function closeWindowEl(win) {
         if (!win) return;
+        minimizedWindows.delete(win.id);
         win.style.display = 'none';
-        win.style.left = '';
-        win.style.top = '';
+        resetWindowGeometry(win);
         if (win.id === 'photosWindow') closeLightbox();
         refreshTaskbar();
     }
 
     function closeAllWindows() {
+        minimizedWindows.clear();
         getAllWindows().forEach(w => {
             w.style.display = 'none';
-            w.style.left = '';
-            w.style.top = '';
+            resetWindowGeometry(w);
         });
         closeLightbox();
         refreshTaskbar();
     }
 
-    // Draggable windows via .form-header
+    // Draggable & 8-Direction Resizable Windows
     function setupWindowDragging() {
+        const RESIZE_DIRS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
         getAllWindows().forEach(win => {
             win.addEventListener('mousedown', () => bringToFront(win));
             const header = win.querySelector('.form-header');
-            if (!header) return;
 
-            let dragging = false;
+            let mode = null; // 'drag' | 'resize'
+            let resizeDir = '';
             let startX = 0;
             let startY = 0;
             let origLeft = 0;
             let origTop = 0;
+            let boxStart = null;
 
-            header.addEventListener('mousedown', (ev) => {
-                if (ev.target.closest('.close-btn')) return;
-                if (!desktop || isCompactViewport()) return;
-                dragging = true;
-                bringToFront(win);
-                const rect = win.getBoundingClientRect();
-                const parentRect = desktop.getBoundingClientRect();
-                origLeft = rect.left - parentRect.left + rect.width / 2;
-                origTop = rect.top - parentRect.top + rect.height / 2;
-                startX = ev.clientX;
-                startY = ev.clientY;
-                ev.preventDefault();
+            const stopInteraction = () => {
+                if (!mode) return;
+                mode = null;
+                resizeDir = '';
+                boxStart = null;
+                document.body.classList.remove('is-window-interacting');
+            };
+
+            if (header) {
+                header.addEventListener('mousedown', (ev) => {
+                    if (ev.target.closest('.close-btn')) return;
+                    if (!desktop || isCompactViewport()) return;
+                    mode = 'drag';
+                    document.body.classList.add('is-window-interacting');
+                    bringToFront(win);
+                    const rect = win.getBoundingClientRect();
+                    const parentRect = desktop.getBoundingClientRect();
+                    origLeft = rect.left - parentRect.left + rect.width / 2;
+                    origTop = rect.top - parentRect.top + rect.height / 2;
+                    startX = ev.clientX;
+                    startY = ev.clientY;
+                    ev.preventDefault();
+                });
+
+                header.addEventListener('dblclick', (ev) => {
+                    if (ev.target.closest('.close-btn')) return;
+                    if (isCompactViewport()) return;
+                    playClickSound();
+                    resetWindowGeometry(win);
+                    clampWindowPosition(win);
+                });
+            }
+
+            RESIZE_DIRS.forEach(dir => {
+                const handle = document.createElement('div');
+                handle.className = 'win-resize-handle';
+                handle.dataset.resize = dir;
+                handle.setAttribute('aria-hidden', 'true');
+                handle.addEventListener('mousedown', (ev) => {
+                    if (!desktop || isCompactViewport()) return;
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    mode = 'resize';
+                    resizeDir = dir;
+                    document.body.classList.add('is-window-interacting');
+                    bringToFront(win);
+                    const rect = win.getBoundingClientRect();
+                    const parentRect = desktop.getBoundingClientRect();
+                    const { pw, ph, minW, minH } = getWindowSizeBounds();
+                    const left = rect.left - parentRect.left;
+                    const top = rect.top - parentRect.top;
+                    boxStart = {
+                        left,
+                        top,
+                        right: left + rect.width,
+                        bottom: top + rect.height,
+                        boundLeft: WIN_PAD,
+                        boundTop: WIN_PAD,
+                        boundRight: pw - WIN_PAD,
+                        boundBottom: ph - TASKBAR_H - WIN_PAD,
+                        minW,
+                        minH
+                    };
+                    startX = ev.clientX;
+                    startY = ev.clientY;
+                });
+                win.appendChild(handle);
             });
 
             window.addEventListener('mousemove', (ev) => {
-                if (!dragging || !desktop) return;
+                if (!mode || !desktop) return;
                 const dx = ev.clientX - startX;
                 const dy = ev.clientY - startY;
-                win.style.left = `${origLeft + dx}px`;
-                win.style.top = `${origTop + dy}px`;
-                clampWindowPosition(win);
+
+                if (mode === 'drag') {
+                    win.style.left = `${origLeft + dx}px`;
+                    win.style.top = `${origTop + dy}px`;
+                    clampWindowPosition(win);
+                    return;
+                }
+
+                if (mode === 'resize' && boxStart) {
+                    let { left, top, right, bottom } = boxStart;
+                    const { boundLeft, boundTop, boundRight, boundBottom, minW, minH } = boxStart;
+
+                    if (resizeDir.includes('e')) {
+                        right = Math.max(left + minW, Math.min(boundRight, boxStart.right + dx));
+                    }
+                    if (resizeDir.includes('w')) {
+                        left = Math.min(right - minW, Math.max(boundLeft, boxStart.left + dx));
+                    }
+                    if (resizeDir.includes('s')) {
+                        bottom = Math.max(top + minH, Math.min(boundBottom, boxStart.bottom + dy));
+                    }
+                    if (resizeDir.includes('n')) {
+                        top = Math.min(bottom - minH, Math.max(boundTop, boxStart.top + dy));
+                    }
+
+                    const newW = Math.round(right - left);
+                    const newH = Math.round(bottom - top);
+                    win.style.width = `${newW}px`;
+                    win.style.height = `${newH}px`;
+                    win.style.left = `${Math.round(left + newW / 2)}px`;
+                    win.style.top = `${Math.round(top + newH / 2)}px`;
+                }
             });
 
-            window.addEventListener('mouseup', () => {
-                dragging = false;
-            });
+            window.addEventListener('mouseup', stopInteraction);
+            window.addEventListener('blur', stopInteraction);
         });
 
         window.addEventListener('resize', clampAllOpenWindows);
@@ -406,7 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const wakeDelay = (fastBoot || reduceMotion) ? 0 : WAKE_MS;
 
         if (isPowerOn) {
-            if (startupMessage) startupMessage.classList.add('is-hidden');
             if (shutdownText) shutdownText.style.display = 'none';
             if (desktop) desktop.classList.remove('shown');
             if (osTaskbar) osTaskbar.classList.remove('shown');
@@ -499,9 +648,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (shutdownText) {
                     shutdownText.style.display = 'none';
-                }
-                if (!isPowerOn && startupMessage) {
-                    startupMessage.classList.remove('is-hidden');
                 }
                 if (!isPowerOn && standbyScreen) {
                     standbyScreen.classList.remove('is-powering-on', 'is-hidden');
@@ -939,7 +1085,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderGallery();
         refreshTaskbar();
         if (window.MinesweeperApp) window.MinesweeperApp.updateLanguage();
-        if (!isPowerOn) startPromptTyping();
     }
 
     if (langBtn) {
@@ -1033,7 +1178,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (powerLed) powerLed.classList.add('active');
         if (monitor) monitor.classList.add('on');
-        if (startupMessage) startupMessage.classList.add('is-hidden');
         if (standbyScreen) {
             standbyScreen.classList.remove('is-powering-on');
             standbyScreen.classList.add('is-hidden');
@@ -1064,6 +1208,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.CezarOS = {
         openWindow: openWindowById,
         closeWindow: (id) => closeWindowEl(document.getElementById(id)),
+        minimizeWindow: (id) => minimizeWindowEl(document.getElementById(id)),
+        resizeWindow,
         clampWindows: clampAllOpenWindows,
         setLanguage: applyLanguage,
         openFolder,
@@ -1075,7 +1221,8 @@ document.addEventListener('DOMContentLoaded', () => {
             isPowerOn,
             currentLang,
             currentFolderId,
-            openWindows: getOpenWindows().map(w => w.id)
+            openWindows: getOpenWindows().map(w => w.id),
+            minimizedWindows: Array.from(minimizedWindows)
         })
     };
 });

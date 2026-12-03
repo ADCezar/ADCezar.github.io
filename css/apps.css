@@ -26,7 +26,7 @@
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
     gap: 10px;
 }
 
@@ -240,7 +240,7 @@
 
 .cv-skills-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
     gap: 8px;
 }
 
@@ -512,7 +512,7 @@
 .map-frame {
     flex: 1;
     width: 100%;
-    min-height: 220px;
+    min-height: 120px;
     border: 1px solid rgba(17, 205, 47, 0.5);
     border-radius: 5px;
     filter: hue-rotate(85deg) invert(92%) contrast(95%);
@@ -520,8 +520,30 @@
 
 .map-footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     font-size: 12px;
     color: #9ef7a9;
+}
+
+@container os-window (max-width: 480px) {
+    .cv-header-card h2 {
+        font-size: 16px;
+    }
+
+    .contact-direct-bar,
+    .map-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gallery-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .lightbox {
+        padding: 12px 38px 42px;
+    }
 }
