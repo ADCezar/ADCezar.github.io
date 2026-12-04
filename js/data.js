@@ -196,8 +196,8 @@ window.PORTFOLIO_PROJECTS = [
         category: 'aiml',
         published: true,
         title: 'Telegram-AI-Assistant',
-        descEn: '24/7 modular Telegram AI assistant (Python, Gemini Interactions API, SQLite WAL, systemd) handling text, voice, photos, and PDFs under 120 MiB RAM across 21 tools (Obsidian GitHub Vault, Google Workspace, reminders, VM monitor) with 3-tier confirmation buttons, 0-token daily digests, and an interactive CLI setup wizard.',
-        descRo: 'Asistent personal AI modular 24/7 pe Telegram (Python, Gemini Interactions API, SQLite WAL, systemd) pentru text, voce, poze și PDF sub 120 MiB RAM, cu 21 de unelte (Obsidian GitHub Vault, Google Workspace, remindere, VM monitor), confirmări pe 3 niveluri, digest cu 0 tokeni și wizard CLI.',
+        descEn: '24/7 modular Telegram AI assistant (Python, Gemini Interactions API, SQLite WAL, systemd) handling text, voice, photos, and PDFs under 120 MiB RAM across 30 tools (Obsidian GitHub Vault, Google Workspace, reminders, VM monitor) with 3-tier confirmation buttons, 0-token daily digests, and an interactive CLI setup wizard.',
+        descRo: 'Asistent personal AI modular 24/7 pe Telegram (Python, Gemini Interactions API, SQLite WAL, systemd) pentru text, voce, poze și PDF sub 120 MiB RAM, cu 30 de unelte (Obsidian GitHub Vault, Google Workspace, remindere, VM monitor), confirmări pe 3 niveluri, digest cu 0 tokeni și wizard CLI.',
         tags: ['Python', 'Gemini API', 'Obsidian', 'SQLite WAL'],
         repoUrl: 'https://github.com/ADCezar/Telegram-AI-Assistant',
         demoUrl: ''
