@@ -9,7 +9,7 @@ window.PORTFOLIO_I18N = {
         minimizeWindowLabel: 'Minimize',
         restoreWindowLabel: 'Restore',
         hudRole: 'UPB ACS · Systems Engineering',
-        hudStats: '9 Projects · 5 Live Demos · EN/RO',
+        hudStats: '10 Projects · 5 Live Demos · EN/RO',
         hudHint: 'Tip: Drag or resize windows · Double-click title to reset · Esc to close',
         hudOpenProjects: 'Explore Projects →',
         hudOpenCv: 'View CV',
@@ -97,7 +97,7 @@ window.PORTFOLIO_I18N = {
         minimizeWindowLabel: 'Minimizează',
         restoreWindowLabel: 'Restaurează',
         hudRole: 'UPB ACS · Ingineria Sistemelor',
-        hudStats: '9 Proiecte · 5 Demo-uri Live · EN/RO',
+        hudStats: '10 Proiecte · 5 Demo-uri Live · EN/RO',
         hudHint: 'Sfat: Mută sau redimensionează ferestrele · Dublu-click pe bară pt. reset · Esc închide',
         hudOpenProjects: 'Vezi Proiecte →',
         hudOpenCv: 'Vezi CV',
@@ -189,6 +189,17 @@ window.PORTFOLIO_PROJECTS = [
         descRo: 'Extensie Chrome Manifest V3 cu side-chat izolat în Shadow DOM, streaming SSE multi-provider BYOK (7 provideri), Live Page Context, acțiuni DOM cu Preview/Apply/Undo, randare LaTeX în MathML nativ și punte sigură pentru editoare Web IDE.',
         tags: ['JavaScript', 'Chrome MV3', 'Multi-LLM', 'MathML'],
         repoUrl: 'https://github.com/ADCezar/Lookie',
+        demoUrl: ''
+    },
+    {
+        id: 'telegram-ai-assistant',
+        category: 'aiml',
+        published: true,
+        title: 'Telegram-AI-Assistant',
+        descEn: '24/7 modular Telegram AI assistant (Python, Gemini Interactions API, SQLite WAL, systemd) handling text, voice, photos, and PDFs under 120 MiB RAM across 21 tools (Obsidian GitHub Vault, Google Workspace, reminders, VM monitor) with 3-tier confirmation buttons, 0-token daily digests, and an interactive CLI setup wizard.',
+        descRo: 'Asistent personal AI modular 24/7 pe Telegram (Python, Gemini Interactions API, SQLite WAL, systemd) pentru text, voce, poze și PDF sub 120 MiB RAM, cu 21 de unelte (Obsidian GitHub Vault, Google Workspace, remindere, VM monitor), confirmări pe 3 niveluri, digest cu 0 tokeni și wizard CLI.',
+        tags: ['Python', 'Gemini API', 'Obsidian', 'SQLite WAL'],
+        repoUrl: 'https://github.com/ADCezar/Telegram-AI-Assistant',
         demoUrl: ''
     },
     {

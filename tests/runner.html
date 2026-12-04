@@ -275,11 +275,11 @@
                 await sleep(90);
                 assert(!monitor.classList.contains('on'), '9. Monitor powers OFF cleanly after shutdown');
                 // 10. Updated portfolio catalog, preload="none" audio, & filter counts
-                assert((win.PORTFOLIO_PROJECTS || []).length === 9, '10. Portfolio catalog contains 9 projects');
-                assert((win.PORTFOLIO_PROJECTS || []).filter(p => p.published).length === 8, '10. 8 projects are published with real repo links');
+                assert((win.PORTFOLIO_PROJECTS || []).length === 10, '10. Portfolio catalog contains 10 projects');
+                assert((win.PORTFOLIO_PROJECTS || []).filter(p => p.published).length === 9, '10. 9 projects are published with real repo links');
                 assert((win.PORTFOLIO_PROJECTS || []).filter(p => Boolean(p.demoUrl)).length === 5, '10. 5 projects include Live Demo links');
                 const allPill = doc.querySelector('.filter-pill[data-category="all"]');
-                assert(!!allPill && allPill.textContent === 'All (9)', '10. Filter pill shows dynamic count "All (9)"');
+                assert(!!allPill && allPill.textContent === 'All (10)', '10. Filter pill shows dynamic count "All (10)"');
                 assert(fanSound.getAttribute('preload') === 'none', '10. fanSound uses preload="none" to prevent aborted requests');
 
                 // 11. Landmarks, form accessibility & lightbox empty-src guard
