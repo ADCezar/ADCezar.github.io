@@ -249,6 +249,7 @@
                 // 8. Language switcher EN <-> RO & Download CV button
                 const downloadBtn = doc.getElementById('downloadCvBtn');
                 assert(!!downloadBtn, '8. Download CV button exists inside Resume/CV');
+                assert(win.PORTFOLIO_CV_PDF_URL === 'assets/Cezar_Adrian_Coman_CV.pdf', '8. PORTFOLIO_CV_PDF_URL points to published static CV PDF');
                 assert(downloadBtn.textContent.includes('Download CV (PDF)'), '8. Download CV button shows English label');
 
                 const langBtn = doc.getElementById('langBtn');

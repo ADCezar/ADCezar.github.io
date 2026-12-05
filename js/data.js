@@ -1,4 +1,4 @@
-window.PORTFOLIO_CV_PDF_URL = '';
+window.PORTFOLIO_CV_PDF_URL = 'assets/Cezar_Adrian_Coman_CV.pdf';
 
 window.PORTFOLIO_I18N = {
     en: {

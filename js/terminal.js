@@ -70,7 +70,7 @@
             case 'skills':
                 result = [
                     'Advanced:     C, C++, AI Prompt Engineering & System Design',
-                    'Intermediate: Python (scikit-learn), JavaScript (MV3, Leaflet), Java (Spring Boot), HTML/CSS, Luau & Rojo, Embedded C/C++ (ESP32), SQL (PostgreSQL/SQLite), Docker, Linux/Bash, Git, MATLAB',
+                    'Intermediate: Python (scikit-learn, OpenPyXL), JavaScript / TypeScript (React, Vite, Chrome MV3, Leaflet), Java (Spring Boot), HTML/CSS, Luau & Rojo, Embedded C/C++ (ESP32), SQL (PostgreSQL/SQLite), Docker, Linux/Bash, Git, MATLAB',
                     'Basic:        Blender 3D, Azure VM, REST APIs, Hardware Soldering & Diagnostics, Cybersecurity Fundamentals'
                 ].join('\n');
                 break;
