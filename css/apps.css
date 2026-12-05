@@ -310,6 +310,12 @@
     color: #ff6b6b;
 }
 
+.term-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .terminal-input-row {
     display: flex;
     align-items: center;

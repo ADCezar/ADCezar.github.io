@@ -13,6 +13,22 @@
         els.output.scrollTop = els.output.scrollHeight;
     }
 
+    function appendLink(prefix, url) {
+        if (!els.output) return;
+        const div = document.createElement('div');
+        div.className = 'term-line';
+        div.appendChild(document.createTextNode(prefix));
+        const link = document.createElement('a');
+        link.className = 'term-link';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${url} ↗`;
+        div.appendChild(link);
+        els.output.appendChild(div);
+        els.output.scrollTop = els.output.scrollHeight;
+    }
+
     function printBanner() {
         appendLine('Cezar-OS v2.0 Shell — Type "help" for available commands.');
     }
@@ -41,6 +57,7 @@
                     '  skills       - Technical stack',
                     '  projects     - List portfolio projects (or open Projects)',
                     '  contact      - Email, GitHub & LinkedIn',
+                    '  typing       - Touch-typing profile (keybr.com)',
                     '  neofetch     - System & stack overview',
                     '  minesweeper  - Launch Minesweeper.exe',
                     '  cv           - Open Resume / CV window',
@@ -91,6 +108,12 @@
                 ].join('\n');
                 break;
 
+            case 'typing': {
+                const url = 'https://www.keybr.com/profile/h4ejo0k';
+                appendLink('Touch-typing profile: ', url);
+                return `Touch-typing profile: ${url}`;
+            }
+
             case 'neofetch':
                 result = [
                     '   ______                     ____  _____ ',
@@ -102,7 +125,8 @@
                     'Host:     UPB ACS Workstation (Bucharest)',
                     'OS:       Cezar-OS v2.0 (CRT Phosphor Edition)',
                     'Stack:    C/C++ | Python | Java | JS | ESP32',
-                    'GitHub:   github.com/ADCezar'
+                    'GitHub:   github.com/ADCezar',
+                    'Typing:   keybr.com/profile/h4ejo0k'
                 ].join('\n');
                 break;
 

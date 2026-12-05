@@ -240,6 +240,9 @@
                 assert(termOut.textContent.includes('Embedded C/C++'), '7. Terminal skills lists technical stack');
                 win.TerminalApp.execute('help');
                 assert(termOut.textContent.includes('neofetch'), '7. Terminal help lists commands');
+                win.TerminalApp.execute('typing');
+                const typingLink = termOut.querySelector('a.term-link[href="https://www.keybr.com/profile/h4ejo0k"]');
+                assert(termOut.textContent.includes('keybr.com/profile/h4ejo0k') && !!typingLink, '7. Terminal typing command renders clickable keybr.com profile link');
                 win.TerminalApp.execute('unknowncmd123');
                 assert(termOut.textContent.includes('Command not found'), '7. Terminal handles unknown command cleanly');
                 win.TerminalApp.execute('clear');
